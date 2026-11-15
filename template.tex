@@ -1,0 +1,241 @@
+% template.tex: a demonstration of galley.sty, and its manual.
+% Compile: pdflatex template && bibtex template && pdflatex template && pdflatex template
+\pdfoutput=1                     % tells arXiv to use pdfLaTeX
+\documentclass[11pt]{article}    % 10pt and 12pt work too; so does a4paper
+\usepackage{galley}              % options: see Section 2
+\usepackage{lipsum}              % filler text; delete it
+
+\title{Galley: A Preprint Style for arXiv}
+\subtitle{One column, a readable line, and mathematics that matches the text}
+\author[1,*]{Ada Lovelace}
+\author[1,2]{Charles Babbage}
+\author[2]{Mary Somerville}
+\affil[1]{Department of Analytical Engines, University of London}
+\affil[2]{Royal Astronomical Society, London}
+\affil[*]{Correspondence: \email{ada@example.org}}
+\date{November 15, 2026}                  % \date{} removes it
+\renewcommand{\shorttitle}{Galley: A Preprint Style for arXiv}  % running head
+% \renewcommand{\undertitle}{Technical Report}  % the label above the title
+% \renewcommand{\headeright}{Technical Report}  % the label in the running head
+
+% Colours used only for the swatches in this document.
+\definecolor{sw-red}{HTML}{B31B1B}    \definecolor{sw-orange}{HTML}{9C4A0C}
+\definecolor{sw-green}{HTML}{1B6B42}  \definecolor{sw-teal}{HTML}{0B6672}
+\definecolor{sw-blue}{HTML}{20559B}   \definecolor{sw-purple}{HTML}{6B3FA0}
+\definecolor{sw-gray}{HTML}{424950}
+\newcommand{\swatch}[1]{\textcolor{sw-#1}{\rule[-.15ex]{1.6em}{1.6ex}}}
+\newtheorem{proposition}{Proposition}
+\newcommand{\hd}[1]{\begin{tabular}[b]{@{}c@{}}#1\end{tabular}}  % two-line table header
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Galley is a small style file that turns the standard \texttt{article} class into a preprint that is pleasant to read on a screen and on paper. Its line length is derived from the typeface rather than from the paper, so that every size and font option gives a line of about eighty characters; text and mathematics are cut from the same design; and the page is held together by one left-hand axis and one accent colour. Wide figures, tables and equations may grow into the margins with the familiar \texttt{figure*}, \texttt{table*} and a \texttt{wide} environment. It accepts the commands of the widely used \texttt{arxiv.sty}, so most papers change style by changing one line, and it needs nothing outside TeX~Live. This document shows every part of the style and explains how to use it.
+\end{abstract}
+\keywords{preprints \and typography \and \LaTeX{} \and arXiv}
+
+\section{Why another preprint style}
+\label{sec:why}
+
+Most preprints are set either in the default \texttt{article} class, whose wide margins look unfinished, or with a margin package that pulls the text out to one inch from the edge of the paper. The second is common, and it makes long lines: at 10\,pt and with one-inch margins a line holds well over a hundred characters, and the eye has to travel a long way back to find the start of the next one. Figure~\ref{fig:measure} compares the line lengths of common set-ups, measured on the same text.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/line-length.pdf}
+  \caption{Characters per line, measured on the same text set in each style on US Letter paper. Galley keeps the line near eighty characters at every size and in every typeface it offers.}
+  \label{fig:measure}
+\end{figure}
+
+Galley starts from the line instead of the page. The text block is exactly 2.8~lowercase alphabets of the body face wide, and the margins are whatever remains. The result is a calm block that also comes up larger when a reader fits the page to the width of a laptop screen. The rest of the design follows from a few rules:
+\begin{itemize}
+  \item One typeface family, with mathematics designed to match it, so that formulas do not change colour in the middle of a sentence.
+  \item One axis. Title, authors, abstract, headings and captions all start on the left edge of the text; section numbers hang in the margin.
+  \item One accent colour, kept for what can be clicked and for a few small labels.
+  \item Hierarchy from size, weight and space, not from rules, boxes or capitals.
+\end{itemize}
+Figure~\ref{fig:anatomy} shows the parts of the page.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/page-anatomy.pdf}
+  \caption{The first page and a later page, to scale. This is a \texttt{figure*}: the float grows into both margins, while its caption stays on the measure of the text.}
+  \label{fig:anatomy}
+\end{figure*}
+
+\section{Using the style}
+\label{sec:usage}
+
+Put \texttt{galley.sty} next to your \texttt{.tex} file and load it after the class:
+\begin{verbatim}
+\documentclass[11pt]{article}
+\usepackage[options]{galley}
+\end{verbatim}
+The style loads \texttt{amsmath}, \texttt{amsthm}, \texttt{graphicx}, \texttt{booktabs}, \texttt{caption}, \texttt{natbib}, \texttt{xcolor} and \texttt{hyperref}, so a minimal document needs nothing else. Load your other packages after it. Table~\ref{tab:options} lists the options.
+
+\begin{table}[t]
+  \caption{Package options. Defaults are marked with an asterisk.}
+  \label{tab:options}
+  \centering
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Option & Effect \\
+    \midrule
+    \texttt{charter}*, \texttt{palatino}, \texttt{times} & typeface, with matching mathematics \\
+    \texttt{nofonts} & keep Computer Modern, or load your own \\
+    \texttt{red}*, \texttt{orange}, \texttt{green}, \texttt{teal}, & accent colour \\
+    \quad\texttt{blue}, \texttt{purple}, \texttt{gray} & \\
+    \texttt{numbers}*, \texttt{super}, \texttt{authoryear} & citation style (\texttt{natbib}) \\
+    \texttt{nonatbib} & do not load \texttt{natbib}, e.g.\ to use \texttt{biblatex} \\
+    \texttt{unnumbered} & headings without numbers \\
+    \texttt{nohyperref} & do not load \texttt{hyperref} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Colour.} The accent colours are matched in lightness, so changing the colour does not change how heavy the page looks, and each has at least 6:1 contrast against white:
+\swatch{red}~red (arXiv's), \swatch{orange}~orange, \swatch{green}~green, \swatch{teal}~teal, \swatch{blue}~blue, \swatch{purple}~purple and \swatch{gray}~gray. Any other colour can be set after loading the package with \verb|\definecolor{accent}{HTML}{...}|.
+
+\paragraph{Authors.} There are two ways to write the author list. For any number of authors with shared affiliations, give each author a footnote-style mark and list the affiliations once, as this document does:
+\begin{verbatim}
+\author[1,*]{Ada Lovelace}
+\author[1,2]{Charles Babbage}
+\affil[1]{Department of Analytical Engines, University of London}
+\affil[2]{Royal Astronomical Society, London}
+\affil[*]{Correspondence: \email{ada@example.org}}
+\end{verbatim}
+For two to four authors, the blocks of \texttt{arxiv.sty} also work unchanged, with a name, an affiliation and an address on successive lines and \verb|\And| between authors (\verb|\AND| forces a new row). \verb|\thanks| gives a footnote in either form, and \verb|\orcid{0000-0000-0000-0000}| before a name draws a linked ORCID~iD mark without an image file.
+
+\paragraph{Title page.} \verb|\subtitle| adds a second line under the title. The PDF title, authors and keywords are filled in automatically from the title page. \verb|\keywords{a \and b}| may be written in the preamble, inside the abstract, or straight after it; in every case the keywords are set inside the abstract block. If the title is too long for the running head, it is shortened at a word and the log suggests setting \verb|\shorttitle|.
+
+\paragraph{Supplementary material.} \verb|\supplement| starts a new page and numbers the figures, tables and equations that follow as S1, S2 and so on.
+
+\section{Mathematics}
+\label{sec:math}
+
+Inline mathematics such as $S(R) = \bigl|\bigcup_{d \in D} (U_d \setminus A_d)\bigr|$, a fraction $\tfrac{H(S \mid M)}{H(S)}$ or a sum $\sum_{i=1}^{n} w_i x_i$ keeps to the leading of the paragraph.\footnote{Footnotes hang their numbers in the margin, like the section headings.} Displays are numbered on the right:
+\begin{equation}
+  \Bigl|\bigcup_{d\in D} V_d\Bigr|
+  = \sum_{\emptyset \neq J \subseteq D} (-1)^{|J|+1}\,\Bigl|\bigcap_{d\in J} V_d\Bigr| .
+  \label{eq:incl-excl}
+\end{equation}
+Aligned and multi-line displays come from \texttt{amsmath}:
+\begin{align}
+  \frac{H(S\mid M)}{H(S)}
+    &= \frac{-\sum_{m\in\mathcal{M}}\sum_{s\in\mathcal{S}} p(s,m)\,\log_2 \dfrac{p(s,m)}{p(m)}}
+            {-\sum_{s\in\mathcal{S}} p(s)\,\log_2 p(s)} \label{eq:entropy} \\[4pt]
+    &= 1 - \frac{I(S;M)}{H(S)}, \qquad
+       I(S;M) = \sum_{m\in\mathcal{M}}\sum_{s\in\mathcal{S}} p(s,m)\,\log_2\frac{p(s,m)}{p(s)\,p(m)} . \label{eq:mi}
+\end{align}
+A relation too long for the line is best broken by hand, which \texttt{multline} makes easy:
+\begin{multline}
+  \operatorname{Var}\bigl[\hat{S}_n\bigr]
+   = \frac{1}{n^2}\sum_{i=1}^{n}\sum_{j=1}^{n} w_i w_j \operatorname{Cov}(X_i, X_j)
+   = \frac{1}{n^2}\Biggl[\,\sum_{i=1}^{n} w_i^2\sigma_i^2
+     + 2\!\!\sum_{1\le i<j\le n}\!\! w_i w_j\,\rho_{ij}\,\sigma_i\sigma_j\Biggr] \\
+   \le \frac{\sigma_{\max}^2}{n^2}\Biggl[\,\sum_{i=1}^{n} w_i^2 + 2\!\!\sum_{1\le i<j\le n}\!\! |w_i w_j|\Biggr]
+   = \frac{\sigma_{\max}^2}{n^2}\Bigl(\,\sum_{i=1}^{n}|w_i|\Bigr)^{2} .
+   \label{eq:variance}
+\end{multline}
+When a display cannot reasonably be broken, wrap it in \texttt{wide}. Started inside a paragraph, \texttt{wide} widens only the display, and the paragraph carries on at the normal measure afterwards:
+\begin{wide}
+\begin{equation}
+  \log p_\theta(x)
+    = \log \int p_\theta(x\mid z)\,p(z)\,\mathrm{d}z
+    \;\ge\; \mathbb{E}_{q_\phi(z\mid x)}\bigl[\log p_\theta(x\mid z)\bigr]
+      - D_{\mathrm{KL}}\bigl(q_\phi(z\mid x)\,\big\|\,p(z)\bigr)
+    \;=\; \mathcal{L}(\theta,\phi;x) .
+  \label{eq:elbo}
+\end{equation}
+\end{wide}
+as here, where the sentence continues after the bound in~\eqref{eq:elbo}. Cases, matrices and operators:
+\begin{equation}
+  w_i =
+  \begin{cases}
+    T_i / N_i, & N_i > 0, \\
+    0, & \text{otherwise,}
+  \end{cases}
+  \quad
+  \mathbf{P} =
+  \begin{pmatrix}
+    p_{11} & \cdots & p_{1k} \\
+    \vdots & \ddots & \vdots \\
+    p_{k1} & \cdots & p_{kk}
+  \end{pmatrix},
+  \quad
+  \hat{\theta} = \operatorname*{arg\,min}_{\theta\in\Theta}\; \frac{1}{n}\sum_{i=1}^{n} \ell\bigl(y_i, f_\theta(x_i)\bigr) .
+  \label{eq:cases}
+\end{equation}
+
+\begin{proposition}[Subadditivity]\label{prop:subadd}
+For disjoint sets of datasets $D_1$ and $D_2$, $S(D_1 \cup D_2) \le S(D_1) + S(D_2)$, with equality if and only if no researcher has used data from both sets.
+\end{proposition}
+
+\begin{proof}
+Write $W_k = \bigcup_{d\in D_k} V_d$. Then $|W_1 \cup W_2| = |W_1| + |W_2| - |W_1\cap W_2|$, and $|W_1\cap W_2| = 0$ exactly when $W_1$ and $W_2$ are disjoint.
+\end{proof}
+
+\section{Figures, tables and citations}
+\label{sec:floats}
+
+Captions are set a size smaller than the text, with a bold label, and table captions sit above the table. Tables are meant to be set with the rules of \texttt{booktabs} and no vertical lines, as in Table~\ref{tab:results}; a table that needs more room than the text can use \texttt{table*}, which grows into both margins.
+
+\begin{table*}[t]
+  \caption{A wide table set with \texttt{table*}. Data paper authors compared with controls matched on domain and h-index.}
+  \label{tab:results}
+  \centering
+  \begin{tabular}{@{}llrrrrrrl@{}}
+    \toprule
+    Domain & Pairs & $n$ & \hd{Author\\wins} & Ties & \hd{Control\\wins} & \hd{Authors\\with $S>0$} & \hd{Controls\\with $S>0$} & Wilcoxon $p$ \\
+    \midrule
+    All domains & all & 315 & 106 & 170 & 39 & 36.5\% & 16.8\% & $2.6 \times 10^{-10}$ \\
+    All domains & $S > 0$ & 145 & 106 & 0 & 39 & 79.3\% & 36.6\% & $2.6 \times 10^{-10}$ \\
+    Life sciences & all & 82 & 13 & 57 & 12 & 20.7\% & 14.6\% & 0.399 \\
+    Physical sciences & all & 195 & 84 & 91 & 20 & 45.6\% & 16.4\% & $2.6 \times 10^{-10}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+Citations use \texttt{natbib}: numbered by default \citep{hirsch2005index,bringhurst2004elements}, as superscripts with the \texttt{super} option, or as author and year with \texttt{authoryear}, where \citet{hirsch2005index} gives the author's name in running text. Lists, quotations and code are set to the same axis:
+\begin{enumerate}
+  \item A numbered item, long enough to wrap onto a second line so that its hanging indent can be compared with the indent of a paragraph.
+  \item A second item, with a nested list:
+  \begin{itemize}
+    \item a nested item.
+  \end{itemize}
+\end{enumerate}
+\begin{quote}
+  A metric is a tool for seeing, and like any tool it shapes the hand that holds it.
+\end{quote}
+\begin{verbatim}
+def s_index(datasets):
+    users = set()
+    for d in datasets:
+        users |= d.citing_authors - d.authors
+    return len(users)
+\end{verbatim}
+Long addresses break at punctuation, as in \url{https://github.com/kourgeorge/arxiv-style/blob/master/arxiv.sty}.
+
+\section{Submitting to arXiv}
+\label{sec:arxiv}
+
+Upload \texttt{galley.sty} with your \texttt{.tex} file and figures, and keep \verb|\pdfoutput=1| in the first lines of the main file. If you use BibTeX, upload the \texttt{.bib} file; arXiv now runs the bibliography itself. All the fonts the style uses are part of TeX~Live, which arXiv runs, so nothing else needs to be uploaded.
+
+\subsection{A second-level heading}
+\lipsum[1][1-5]
+
+\subsubsection{A third-level heading}
+\lipsum[2][1-4]
+
+\section*{Acknowledgements}
+Galley builds on \texttt{arxiv.sty} by George Kour, whose interface it keeps.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\appendix
+\section{An appendix}
+\label{app:a}
+Appendices are numbered A, B, and so on, with the same headings as the body. \lipsum[3][1-3]
+
+\end{document}

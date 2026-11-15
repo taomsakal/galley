@@ -1,0 +1,24 @@
+% Edge cases: no abstract, keywords after \maketitle, no date, no kicker,
+% a one-line author, a title with a manual break and a \thanks.
+\documentclass[11pt]{article}
+\usepackage{../galley}
+\title{A Title with a Manual Break\\ and a Footnote\thanks{Supported by nobody.}}
+\author{Ada Lovelace, Carl Friedrich Gauss and Emmy Noether}
+\date{}
+\renewcommand{\undertitle}{}
+\renewcommand{\headeright}{Technical Report 7}
+\begin{document}
+\maketitle
+\keywords{one \and two}
+
+Body text begins here without an abstract. It should start flush left, at a sensible distance below the title block, and the keywords above should sit as their own line.
+
+\section{First}
+Text. Another sentence to fill the line and see how the paragraph sets in the measure of the page.
+
+\begin{abstract}
+An abstract that arrives late, after the first section, still has to work.
+\end{abstract}
+\section{Second}
+Text after the late abstract.
+\end{document}

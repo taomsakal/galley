@@ -1,0 +1,36 @@
+% Source of figures/line-length.pdf. Compile with pdflatex.
+% Characters per line (letters and spaces, median of full lines) measured on
+% the same filler text set with each style on US Letter paper.
+\documentclass[tikz,border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{XCharter}
+\usepackage[xcharter]{newtxmath}
+\definecolor{accent}{HTML}{B31B1B}
+\definecolor{quiet}{HTML}{5A5F66}
+\definecolor{bar}{HTML}{B9BEC5}
+\definecolor{band}{HTML}{F1EEE6}
+\begin{document}
+\begin{tikzpicture}[x=0.0735cm,y=0.62cm,font=\footnotesize]
+  % the range books aim for
+  \fill[band] (45,-0.15) rectangle (75,5.75);
+  \node[quiet,anchor=south,align=center,font=\scriptsize] at (60,5.75) {45--75: the range books aim for};
+  % axis
+  \foreach \x in {0,20,...,120} {
+    \draw[quiet!45,line width=.3pt] (\x,-0.15) -- (\x,-0.32);
+    \node[quiet,anchor=north,font=\scriptsize] at (\x,-0.34) {\x};
+  }
+  \draw[quiet!45,line width=.3pt] (0,-0.15) -- (120,-0.15);
+  \node[quiet,anchor=north,font=\scriptsize] at (60,-1.05) {characters per line};
+  % bars: label, value, row, colour
+  \foreach \lab/\val/\row/\col in {
+      {\texttt{arxiv.sty}, 10\,pt Times}/118/5/bar,
+      {\texttt{article}, 11\,pt, 1\,in margins}/97/4/bar,
+      {Galley, any size or face}/84/3/accent,
+      {\texttt{article} default, 10\,pt}/79/2/bar,
+      {\texttt{article} default, 11\,pt}/76/1/bar} {
+    \fill[\col] (0,\row-0.72) rectangle (\val,\row-0.28);
+    \node[anchor=east] at (-2,\row-0.5) {\lab};
+    \node[anchor=west,\col!70!black] at (\val+0.6,\row-0.5) {\val};
+  }
+\end{tikzpicture}
+\end{document}

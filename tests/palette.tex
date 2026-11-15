@@ -1,0 +1,23 @@
+% Palette specimen: \galleyopts is set on the command line.
+\providecommand{\galleyopts}{}
+\documentclass[11pt]{article}
+\usepackage[\galleyopts]{../galley}
+\title{The Spread of Shared Data}
+\author{Ada Lovelace \and Carl Friedrich Gauss}
+\date{November 14, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Data sharing accelerates discovery and is increasingly required by funding agencies, yet traditional career metrics reward papers and citations.
+\end{abstract}
+\keywords{data sharing \and research metrics}
+
+\section{Introduction}
+Earlier work \cite{a,b} and Section~\ref{sec:two} say more; see \url{https://example.org/data}.
+\subsection{Scope}\label{sec:two}
+Text follows the heading.
+\begin{thebibliography}{9}
+\bibitem{a} A. Author. A paper. \emph{Journal} \textbf{1}, 1--2 (2020).
+\bibitem{b} B. Author. Another paper. \emph{Journal} \textbf{2}, 3--4 (2021).
+\end{thebibliography}
+\end{document}

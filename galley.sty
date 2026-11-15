@@ -1,0 +1,561 @@
+%% galley.sty
+%% Galley: a preprint style for arXiv.
+%%
+%% A galley is the proof a printer pulls before the edition: the text is
+%% complete and the typography is already in earnest. This style sets a
+%% single-column preprint with a line length derived from the typeface,
+%% text and mathematics cut from the same design, and a quiet page.
+%%
+%% Usage
+%%   \documentclass[11pt]{article}
+%%   \usepackage{galley}
+%%
+%% Options
+%%   charter (default) | palatino | times | nofonts       typeface
+%%   red (default) | orange | green | teal | blue | purple | gray   accent
+%%   numbers (default) | super | authoryear | nonatbib    citations
+%%   unnumbered                                           no section numbers
+%%   nohyperref                                           do not load hyperref
+%%
+%% Additions to plain LaTeX
+%%   \subtitle{..}  \author[1,*]{..}  \affil[1]{..}  \email{..}  \orcid{..}
+%%   \keywords{a \and b}  \shorttitle  \headeright  \undertitle
+%%   figure* and table* (wider than the text)  wide  \supplement
+%%
+%% Compatible with the commands of arxiv.sty by George Kour
+%% (https://github.com/kourgeorge/arxiv-style): \keywords, \And, \AND,
+%% \thanks, \shorttitle, \headeright, \undertitle. The title-page footnote
+%% code and the ORCID idea descend from that file (MIT License, (c) 2020
+%% George Kour), which in turn derives from the NeurIPS style.
+%%
+%% Works with pdfLaTeX (what arXiv runs), LuaLaTeX and XeLaTeX; tested with
+%% TeX Live 2023. Every font it uses ships with TeX Live.
+%%
+%% Copyright (c) 2026 Taom Sakal. MIT License; see LICENSE.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{galley}[2026/11/15 v1.0 Galley: a preprint style for arXiv]
+
+%% ---------------------------------------------------------------- options
+\newcommand*{\gly@face}{charter}
+\DeclareOption{charter}{\renewcommand*{\gly@face}{charter}}
+\DeclareOption{palatino}{\renewcommand*{\gly@face}{palatino}}
+\DeclareOption{times}{\renewcommand*{\gly@face}{times}}
+\DeclareOption{nofonts}{\renewcommand*{\gly@face}{none}}
+\newif\ifgly@natbib   \gly@natbibtrue
+\newif\ifgly@super    \gly@superfalse
+\newcommand*{\gly@natbibopts}{numbers,sort&compress}
+\DeclareOption{numbers}{\renewcommand*{\gly@natbibopts}{numbers,sort&compress}}
+\DeclareOption{super}{\gly@supertrue
+  \renewcommand*{\gly@natbibopts}{super,comma,sort&compress}}
+\DeclareOption{authoryear}{\renewcommand*{\gly@natbibopts}{authoryear,round}}
+\DeclareOption{nonatbib}{\gly@natbibfalse}
+\newif\ifgly@numbered \gly@numberedtrue
+\DeclareOption{unnumbered}{\gly@numberedfalse}
+\newif\ifgly@hyperref \gly@hyperreftrue
+\DeclareOption{nohyperref}{\gly@hyperreffalse}
+% Accent colours: one hue each, matched in lightness (L* 36 to 41) so that
+% changing the colour does not change the weight of the page, and all at
+% least 6:1 in contrast against white.
+\newcommand*{\gly@accent}{B31B1B}
+\DeclareOption{red}{\renewcommand*{\gly@accent}{B31B1B}}     % arXiv red
+\DeclareOption{orange}{\renewcommand*{\gly@accent}{9C4A0C}}
+\DeclareOption{green}{\renewcommand*{\gly@accent}{1B6B42}}
+\DeclareOption{teal}{\renewcommand*{\gly@accent}{0B6672}}
+\DeclareOption{blue}{\renewcommand*{\gly@accent}{20559B}}
+\DeclareOption{purple}{\renewcommand*{\gly@accent}{6B3FA0}}
+\DeclareOption{gray}{\renewcommand*{\gly@accent}{424950}}
+\DeclareOption*{\PackageWarning{galley}{Unknown option `\CurrentOption'}}
+\ProcessOptions\relax
+
+\RequirePackage{iftex}
+\RequirePackage{etoolbox}
+
+%% ---------------------------------------------------------------- typeface
+%% Text and mathematics come from one design. amsmath and amsthm are loaded
+%% first because the math fonts must see them; amssymb is then marked as
+%% loaded, since the math fonts already provide its symbols.
+\newcommand*{\gly@leading}{1.066}       % 11pt type on a 14.5pt baseline
+\def\gly@tmp{none}
+\ifx\gly@face\gly@tmp\else
+  \ifPDFTeX\RequirePackage[T1]{fontenc}\fi
+  \RequirePackage{amsmath,amsthm}
+  \def\gly@tmp{charter}\ifx\gly@face\gly@tmp
+    \RequirePackage{XCharter}
+    \RequirePackage[xcharter,vvarbb]{newtxmath}
+    \ifPDFTeX
+      \RequirePackage[scaled=.95]{sourcesanspro}
+      \RequirePackage[scaled=.84]{beramono}
+    \fi
+  \fi
+  \def\gly@tmp{palatino}\ifx\gly@face\gly@tmp
+    \RequirePackage{newpxtext}
+    \RequirePackage[vvarbb]{newpxmath}
+    \renewcommand*{\gly@leading}{1.085}
+  \fi
+  \def\gly@tmp{times}\ifx\gly@face\gly@tmp
+    \RequirePackage[helvratio=.9]{newtxtext}
+    \RequirePackage[vvarbb]{newtxmath}
+    \renewcommand*{\gly@leading}{1.04}
+  \fi
+  \@ifpackageloaded{amssymb}{}{\@namedef{ver@amssymb.sty}{2013/01/14}}
+  \@ifpackageloaded{amsfonts}{}{\@namedef{ver@amsfonts.sty}{2013/01/14}}
+\fi
+\ifPDFTeX
+  \RequirePackage[protrusion=true,expansion=true,tracking=true]{microtype}
+\else\ifLuaTeX
+  \RequirePackage[protrusion=true,expansion=true,tracking=true]{microtype}
+\else
+  \RequirePackage[protrusion=true]{microtype}
+\fi\fi
+% Letterspacing for capitals; XeTeX cannot track, so it sets them plain.
+\ifXeTeX
+  \newcommand{\gly@ls}[2][]{#2}
+\else
+  \newcommand{\gly@ls}[2][]{\textls[#1]{#2}}
+  \SetTracking{encoding={*}, shape=sc}{40}
+\fi
+
+%% ---------------------------------------------------------------- colour
+%% One accent, used for what is interactive and for little else: links, the
+%% labels of the title block, and section numbers. Choose it with a package
+%% option (red, orange, green, teal, blue, purple, gray) or set any colour
+%% with \definecolor{accent}{HTML}{...} after loading the package.
+\RequirePackage{xcolor}
+\definecolor{accent}{HTML}{\gly@accent}
+\definecolor{quiet}{HTML}{5A5F66}       % secondary text
+\definecolor{hairline}{HTML}{B4B9C0}    % rules
+
+%% ---------------------------------------------------------------- the page
+%% The measure is 2.8 lowercase alphabets of the text face, about eighty
+%% characters with spaces, whatever the typeface or the size option. The
+%% margins are what is left. All other dimensions are multiples of \gly@u,
+%% one eleventh of the type size, so 10pt and 12pt scale in proportion.
+\linespread{\gly@leading}\normalfont\normalsize
+\newlength{\gly@u}\setlength{\gly@u}{\dimexpr\f@size pt/11\relax}
+\newlength{\gly@measure}
+\settowidth{\gly@measure}{abcdefghijklmnopqrstuvwxyz}
+\setlength{\gly@measure}{2.8\gly@measure}
+\RequirePackage{geometry}
+\if@twocolumn
+  \geometry{hmargin=0.75in, top=1in, bottom=1.1in, columnsep=2em,
+    headheight=14pt, headsep=20pt, footskip=30pt}
+\else
+  \geometry{textwidth=\gly@measure, top=1.15in, bottom=1.3in,
+    headheight=14pt, headsep=22pt, footskip=34pt, heightrounded}
+\fi
+% Width that starred floats and the wide environment may grow to.
+\newlength{\gly@full}
+\newlength{\gly@text}      % \textwidth, which a minipage would redefine
+\AtBeginDocument{%
+  \setlength{\gly@text}{\textwidth}%
+  \setlength{\gly@full}{\dimexpr\textwidth+1.5in\relax}%
+  \ifdim\gly@full>\dimexpr\paperwidth-1.5in\relax
+    \setlength{\gly@full}{\dimexpr\paperwidth-1.5in\relax}\fi
+  \ifdim\gly@full<\textwidth \setlength{\gly@full}{\textwidth}\fi}
+
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{\z@}
+\frenchspacing
+\raggedbottom
+\clubpenalty=10000 \@clubpenalty=\clubpenalty
+\widowpenalty=10000 \displaywidowpenalty=10000
+\setlength{\emergencystretch}{1.5em}
+
+%% ---------------------------------------------------------------- headings
+%% Numbers hang in the margin so that every heading starts on the text axis.
+\ifgly@numbered\setcounter{secnumdepth}{3}\else\setcounter{secnumdepth}{0}\fi
+\if@twocolumn
+  \renewcommand{\@seccntformat}[1]{{\color{accent}\csname the#1\endcsname}\hskip 0.7em}
+\else
+  \renewcommand{\@seccntformat}[1]{%
+    \llap{{\color{accent}\csname the#1\endcsname}\hskip 0.8em}}
+\fi
+\renewcommand{\section}{\@startsection{section}{1}{\z@}%
+  {-24\gly@u \@plus -4\gly@u \@minus -2\gly@u}{7\gly@u \@plus 1\gly@u}%
+  {\normalfont\fontsize{13.5\gly@u}{17\gly@u}\selectfont\bfseries\raggedright}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}%
+  {-16\gly@u \@plus -3\gly@u \@minus -1\gly@u}{4\gly@u \@plus 1\gly@u}%
+  {\normalfont\normalsize\bfseries\raggedright}}
+\renewcommand{\subsubsection}{\@startsection{subsubsection}{3}{\z@}%
+  {-12\gly@u \@plus -2\gly@u \@minus -1\gly@u}{3\gly@u \@plus 1\gly@u}%
+  {\normalfont\normalsize\itshape\raggedright}}
+\renewcommand{\paragraph}{\@startsection{paragraph}{4}{\z@}%
+  {8\gly@u \@plus 2\gly@u \@minus 1\gly@u}{-0.8em}%
+  {\normalfont\normalsize\bfseries}}
+\renewcommand{\subparagraph}{\@startsection{subparagraph}{5}{\z@}%
+  {6\gly@u \@plus 2\gly@u \@minus 1\gly@u}{-0.8em}%
+  {\normalfont\normalsize\itshape}}
+
+%% ---------------------------------------------------------------- lists
+\setlength{\leftmargini}{2.35em}
+\setlength{\leftmarginii}{1.6em}
+\setlength{\leftmarginiii}{1.4em}
+\setlength{\labelsep}{0.5em}
+\def\@listi{\leftmargin\leftmargini \parsep\z@
+  \topsep 6\gly@u \@plus 2\gly@u \@minus 2\gly@u
+  \itemsep 3\gly@u \@plus 1\gly@u \@minus 1\gly@u}
+\let\@listI\@listi \@listi
+\def\@listii{\leftmargin\leftmarginii \labelwidth\leftmarginii
+  \advance\labelwidth-\labelsep \parsep\z@
+  \topsep 3\gly@u \@plus 1\gly@u \@minus 1\gly@u
+  \itemsep 2\gly@u \@plus 1\gly@u \@minus 1\gly@u}
+\def\@listiii{\leftmargin\leftmarginiii \labelwidth\leftmarginiii
+  \advance\labelwidth-\labelsep \parsep\z@
+  \topsep 2\gly@u \@plus 1\gly@u \itemsep 1\gly@u \@plus 1\gly@u}
+\renewcommand{\labelitemi}{\raisebox{.12ex}{\small\textbullet}}
+\renewcommand{\labelitemii}{\textendash}
+
+%% ---------------------------------------------------------------- floats
+\RequirePackage{graphicx}
+\RequirePackage{booktabs,array}
+\RequirePackage{caption}
+\captionsetup{font=small,labelfont=bf,labelsep=period,
+  justification=justified,singlelinecheck=false,skip=8\gly@u}
+\captionsetup[table]{position=top,skip=6\gly@u}
+% Tables are set a size smaller with a little air between rows. The stretch
+% is confined to table floats so that matrices in the text keep their own.
+\newcommand{\gly@font@table}{\small\renewcommand{\arraystretch}{1.18}}
+\AtBeginEnvironment{table}{\gly@font@table}
+\setlength{\heavyrulewidth}{0.7pt}\setlength{\lightrulewidth}{0.4pt}
+\setlength{\textfloatsep}{20\gly@u \@plus 4\gly@u \@minus 4\gly@u}
+\setlength{\floatsep}{16\gly@u \@plus 4\gly@u \@minus 4\gly@u}
+\setlength{\intextsep}{18\gly@u \@plus 4\gly@u \@minus 4\gly@u}
+\renewcommand{\topfraction}{0.85}\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.1}\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}\setcounter{bottomnumber}{2}\setcounter{totalnumber}{4}
+
+%% figure* and table* already mean "full width" to every LaTeX author. In a
+%% one-column preprint they grow symmetrically into both margins. The
+%% caption stays on the text measure, where it is comfortable to read.
+\newsavebox{\gly@widebox}
+\newcommand{\gly@widefloat}[1]{%
+  \renewenvironment{#1*}[1][\csname fps@#1\endcsname]%
+    {\@float{#1}[##1]\begin{lrbox}{\gly@widebox}\begin{minipage}{\gly@full}%
+     \captionsetup{margin=\dimexpr(\gly@full-\gly@text)/2\relax}%
+     \csname gly@font@#1\endcsname}%
+    {\end{minipage}\end{lrbox}%
+     \noindent\makebox[\linewidth][c]{\usebox{\gly@widebox}}\end@float}}
+\if@twocolumn\else\gly@widefloat{figure}\gly@widefloat{table}\fi
+%% wide: the same for running material, such as a display that will not break.
+%% Started inside a paragraph it widens only the displays, so the text keeps
+%% flowing; started between paragraphs it also widens the text and tables.
+\newlength{\gly@wideshift}
+\newif\ifgly@widev
+\newenvironment{wide}{%
+  \setlength{\gly@wideshift}{\dimexpr(\gly@full-\linewidth)/2\relax}%
+  \ifvmode\gly@widevtrue
+    \list{}{\leftmargin-\gly@wideshift \rightmargin-\gly@wideshift
+      \topsep\z@ \partopsep\z@ \parsep\z@ \itemsep\z@
+      \listparindent\parindent \itemindent\z@ \labelwidth\z@ \labelsep\z@}%
+    \item\relax
+    \topsep 6\gly@u \@plus 2\gly@u \@minus 2\gly@u\relax  % for what is nested
+  \else\gly@widevfalse
+    \advance\@totalleftmargin-\gly@wideshift
+    \setlength{\linewidth}{\gly@full}%
+    \everydisplay\expandafter{\the\everydisplay
+      \displayindent\dimexpr\displayindent-\gly@wideshift\relax
+      \displaywidth\dimexpr\displaywidth+2\gly@wideshift\relax}%
+  \fi
+  \ignorespaces}%
+  {\ifgly@widev\endlist\fi\ignorespacesafterend}
+% Pages that hold only floats start at the top, like every other page.
+\setlength{\@fptop}{\z@}
+\setlength{\@fpsep}{20\gly@u \@plus 4\gly@u}
+\setlength{\@fpbot}{\z@ \@plus 1fil}
+
+%% ---------------------------------------------------------------- footnotes
+\renewcommand{\footnoterule}{\kern-3\p@
+  {\color{hairline}\hrule \@width 4em \@height .4\p@}\kern 2.6\p@}
+\renewcommand{\@makefntext}[1]{\leftskip 1.4em\parindent 1em\noindent
+  \llap{\hb@xt@1.4em{\@thefnmark.\hss}}#1}
+\setlength{\skip\footins}{14\gly@u \@plus 4\gly@u \@minus 2\gly@u}
+
+%% ---------------------------------------------------------------- citations
+\ifgly@natbib
+  \RequirePackage[\gly@natbibopts]{natbib}
+  \renewcommand{\bibfont}{\small}
+  \setlength{\bibsep}{3\gly@u \@plus 1\gly@u}
+  \ifgly@super\renewcommand{\bibnumfmt}[1]{#1.}\fi
+\else
+  % Without natbib: the same size for a plain thebibliography or biblatex.
+  \AtBeginEnvironment{thebibliography}{\small}
+  \AtBeginDocument{\@ifpackageloaded{biblatex}{\renewcommand*{\bibfont}{\small}}{}}
+\fi
+
+%% ---------------------------------------------------------------- links
+%% URLs are set in the text face. They break by preference after
+%% punctuation, and inside a word only when nothing else will do.
+\RequirePackage{url}
+\urlstyle{same}
+\def\UrlBigBreaks{\do\:\do\/\do\.\do\-\do\_\do\?\do\&\do\=\do\#\do\%\do\~\do\+}
+\def\UrlBreaks{\do\a\do\b\do\c\do\d\do\e\do\f\do\g\do\h\do\i\do\j\do\k\do\l
+  \do\m\do\n\do\o\do\p\do\q\do\r\do\s\do\t\do\u\do\v\do\w\do\x\do\y\do\z
+  \do\A\do\B\do\C\do\D\do\E\do\F\do\G\do\H\do\I\do\J\do\K\do\L\do\M\do\N
+  \do\O\do\P\do\Q\do\R\do\S\do\T\do\U\do\V\do\W\do\X\do\Y\do\Z
+  \do\0\do\1\do\2\do\3\do\4\do\5\do\6\do\7\do\8\do\9\do\@\do\,\do\;\do\!}
+\mathchardef\UrlBigBreakPenalty=100
+\mathchardef\UrlBreakPenalty=7000
+\ifgly@hyperref
+  \PassOptionsToPackage{hyperfootnotes=false}{hyperref}
+  \RequirePackage{hyperref}
+  \hypersetup{colorlinks=true,allcolors=accent,
+    bookmarksnumbered=true,pdfpagemode=UseNone}
+\else
+  \providecommand{\href}[2]{#2}
+\fi
+
+%% ---------------------------------------------------------------- helpers
+\newcommand{\gly@ifblank}[1]{\if\relax\detokenize{#1}\relax
+  \expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi}
+\newcommand{\gly@ifempty}[1]{\expandafter\gly@ifblank\expandafter{#1}}
+\newcommand{\gly@label}[1]{{\footnotesize\gly@ls[90]{\MakeUppercase{#1}}}}
+
+%% ---------------------------------------------------------------- running head
+\newcommand{\headeright}{Preprint}
+\newcommand{\undertitle}{Preprint}
+\newcommand{\shorttitle}{\@title}
+\let\@title\@empty      % a document without \title is not an error
+\newcommand{\gly@headsetup}{\footnotesize
+  \def\\{\unskip\space\ignorespaces}\let\thanks\@gobble}
+\newcommand{\gly@runtitle}{\shorttitle}
+\newcommand{\gly@head}{\gly@headsetup\color{quiet}%
+  \textit{\gly@runtitle}\hfil\gly@label{\headeright}}
+% A title too long for the running head is cut at a word and given an
+% ellipsis; \renewcommand{\shorttitle}{...} chooses the wording instead.
+\newdimen\gly@headmax
+\newcommand{\gly@fithead}{\begingroup
+  \gly@headmax=.7\textwidth
+  \gly@headsetup
+  \setbox\z@\hbox{\textit{\shorttitle}}%
+  \ifdim\wd\z@>\gly@headmax
+    \protected@edef\gly@tmp{\shorttitle}%
+    \let\gly@acc\@empty
+    \expandafter\gly@fitword\gly@tmp\space\gly@stop
+    \expandafter\gdef\expandafter\gly@runtitle\expandafter{\gly@acc\,\dots}%
+    \PackageWarningNoLine{galley}{The title is too long for the running
+      head and was truncated.\MessageBreak
+      Set a short one with \string\renewcommand{\string\shorttitle}{...}}%
+  \fi\endgroup}
+\def\gly@fitword#1 #2\gly@stop{%
+  \setbox\z@\hbox{\textit{\gly@acc\space#1\,\dots}}%
+  \ifdim\wd\z@>\gly@headmax\else
+    \ifx\gly@acc\@empty\def\gly@acc{#1}%
+    \else\expandafter\def\expandafter\gly@acc\expandafter{\gly@acc\space#1}\fi
+    \gly@ifblank{#2}{}{\gly@fitword#2\gly@stop}%
+  \fi}
+\newcommand{\gly@foot}{\hfil{\footnotesize\color{quiet}\thepage}\hfil}
+\def\ps@galley{\def\@oddhead{\gly@head}\let\@evenhead\@oddhead
+  \def\@oddfoot{\gly@foot}\let\@evenfoot\@oddfoot}
+\def\ps@galleyfirst{\let\@oddhead\@empty\let\@evenhead\@empty
+  \def\@oddfoot{\gly@foot}\let\@evenfoot\@oddfoot}
+\pagestyle{galley}
+
+%% ---------------------------------------------------------------- authors
+%% Two ways to name the authors.
+%%  (a) \author[1,*]{Name} ... \affil[1]{Institution}     any number of authors
+%%  (b) \author{Name \\ Institution \\ e-mail \And Name \\ ...}   as in arxiv.sty
+\let\gly@authors\@empty \let\gly@affils\@empty \let\gly@pdfauthors\@empty
+\let\gly@subtitle\@empty
+\newcount\gly@nauthors
+\newif\ifgly@listmode
+\newcommand{\subtitle}[1]{\gdef\gly@subtitle{#1}}
+\renewcommand{\author}{\@ifnextchar[{\gly@listmodetrue\gly@author}{\gly@author[]}}
+\def\gly@author[#1]#2{%
+  \global\advance\gly@nauthors\@ne
+  \gdef\@author{#2}%
+  \g@addto@macro\gly@authors{\gly@sep\mbox{#2\gly@ifblank{#1}{}{%
+    \kern.08em\textsuperscript{#1}}}\def\gly@sep{, }}%
+  \ifx\gly@pdfauthors\@empty\gdef\gly@pdfauthors{#2}%
+  \else\g@addto@macro\gly@pdfauthors{, #2}\fi}
+\newcommand{\affil}[2][]{\global\gly@listmodetrue
+  \g@addto@macro\gly@affils{\gly@ifblank{#1}{}{%
+    \makebox[.9em][l]{\textsuperscript{#1}}}#2\par}}
+\newcommand{\email}[1]{\href{mailto:#1}{#1}}
+% ORCID iD mark, drawn so that no image file is needed.
+\definecolor{gly@orcid}{HTML}{A6CE39}
+\DeclareRobustCommand{\orcid}[1]{\href{https://orcid.org/#1}{%
+  \setlength{\unitlength}{1pt}\raisebox{-.6pt}{\begin{picture}(9,9)
+    \put(4.5,4.5){\color{gly@orcid}\circle*{9}}
+    \put(4.5,2.5){\makebox(0,0)[b]{\fontsize{5.5}{5.5}\usefont{T1}{\sfdefault}{b}{n}%
+      \color{white}iD}}
+  \end{picture}}}\kern.25em}
+
+% Does \@author contain \\, \and, \And or \AND? Then it is a set of blocks.
+\newif\ifgly@blocks
+\def\gly@scan@nl#1\\#2\gly@stop{\gly@ifblank{#2}{}{\gly@blockstrue}}
+\def\gly@scan@lc#1\and#2\gly@stop{\gly@ifblank{#2}{}{\gly@blockstrue}}
+\def\gly@scan@and#1\And#2\gly@stop{\gly@ifblank{#2}{}{\gly@blockstrue}}
+\def\gly@scan@AND#1\AND#2\gly@stop{\gly@ifblank{#2}{}{\gly@blockstrue}}
+% First line of every block, for the PDF metadata.
+\def\gly@names@AND#1\AND#2\gly@stop{\gly@names@and#1\And\gly@stop
+  \gly@ifblank{#2}{}{\gly@names@AND#2\gly@stop}}
+\def\gly@names@and#1\And#2\gly@stop{\gly@names@lc#1\and\gly@stop
+  \gly@ifblank{#2}{}{\gly@names@and#2\gly@stop}}
+\def\gly@names@lc#1\and#2\gly@stop{\gly@names@nl#1\\\gly@stop
+  \gly@ifblank{#2}{}{\gly@names@lc#2\gly@stop}}
+\def\gly@names@nl#1\\#2\gly@stop{%
+  \ifx\gly@pdfauthors\@empty\xdef\gly@pdfauthors{\gly@trim{#1}}%
+  \else\xdef\gly@pdfauthors{\unexpanded\expandafter{\gly@pdfauthors}, \gly@trim{#1}}\fi}
+\ifdefined\ExplSyntaxOn
+  \ExplSyntaxOn
+  \cs_new:Npn \gly@trim #1 { \tl_trim_spaces:n {#1} }
+  \ExplSyntaxOff
+\else
+  \def\gly@trim#1{\unexpanded{#1}}
+\fi
+
+\newcommand{\gly@authorfont}{\fontsize{12\gly@u}{16\gly@u}\selectfont}
+\newcommand{\gly@detailfont}{\small\color{quiet}}
+\newcommand{\gly@blockbegin}{\begin{tabular}[t]{@{}>{\gly@detailfont}l@{}}%
+  \normalcolor\gly@authorfont\ignorespaces}
+\newcommand{\gly@authorblock}{%
+  \ifgly@listmode\else\ifnum\gly@nauthors>\@ne\gly@listmodetrue\fi\fi
+  \ifgly@listmode
+    {\gly@authorfont\def\gly@sep{}\gly@authors\par}%
+    \ifx\gly@affils\@empty\else\vskip 6\gly@u{\gly@detailfont\gly@affils}\fi
+  \else
+    \expandafter\gly@scan@nl\@author\\\gly@stop
+    \expandafter\gly@scan@lc\@author\and\gly@stop
+    \expandafter\gly@scan@and\@author\And\gly@stop
+    \expandafter\gly@scan@AND\@author\AND\gly@stop
+    \ifgly@blocks
+      \global\let\gly@pdfauthors\@empty
+      \expandafter\gly@names@AND\@author\AND\gly@stop
+      {\small\renewcommand{\arraystretch}{1}%
+       \lineskip 10\gly@u \lineskiplimit\lineskip
+       \def\And{\end{tabular}\hskip 2.5em \@plus .5em\penalty\z@\gly@blockbegin}%
+       \let\and\And
+       \def\AND{\end{tabular}\par\vskip 8\gly@u\noindent\gly@blockbegin}%
+       \noindent\gly@blockbegin\@author\end{tabular}\par}%
+    \else
+      {\gly@authorfont\@author\par}%
+    \fi
+  \fi}
+
+%% ---------------------------------------------------------------- title block
+\renewcommand{\maketitle}{\par
+  \begingroup
+    \renewcommand{\thefootnote}{\@fnsymbol\c@footnote}%
+    \long\def\@makefntext##1{\leftskip 1.4em\parindent 1em\noindent
+      \llap{\hb@xt@1.4em{\@thefnmark\hss}}##1}%
+    \thispagestyle{galleyfirst}%
+    \gly@maketitle
+    \@thanks
+  \endgroup
+  \setcounter{footnote}{0}%
+  \gly@fithead
+  \gly@pdfmeta
+  \global\let\@thanks\@empty
+  \global\let\maketitle\relax
+  \gly@titledonetrue}
+\newif\ifgly@titledone
+\newcommand{\gly@maketitle}{%
+  \begingroup
+  \parindent\z@\parskip\z@\raggedright\hyphenpenalty\@M
+  \gly@ifempty{\undertitle}{\gly@ifempty{\@date}{}{%
+      {\color{quiet}\gly@label{\@date}\par}\vskip 12\gly@u}}{%
+    {\color{accent}\gly@label{\undertitle}}%
+    \gly@ifempty{\@date}{}{\quad{\color{quiet}\gly@label{\@date}}}\par
+    \vskip 12\gly@u}%
+  {\fontsize{23\gly@u}{27\gly@u}\selectfont\bfseries\@title\par}%
+  \ifx\gly@subtitle\@empty\else\vskip 5\gly@u
+    {\fontsize{15\gly@u}{19\gly@u}\selectfont\color{quiet}\gly@subtitle\par}\fi
+  \vskip 16\gly@u
+  \gly@authorblock
+  \endgroup
+  \vskip 16\gly@u}
+\newcommand{\gly@pdfmeta}{\@ifundefined{pdfstringdefDisableCommands}{}{%
+  \pdfstringdefDisableCommands{\def\\{ }\def\thanks##1{}\def\orcid##1{}%
+    \def\email##1{}\def\And{, }\def\AND{, }\def\and{, }%
+    \def\textsuperscript##1{}\def\texttt##1{##1}}%
+  \ifx\@pdftitle\@empty
+    \ifx\gly@subtitle\@empty\hypersetup{pdftitle={\@title}}%
+    \else
+      % "Title: Subtitle", but no colon after a title ending in ? or !
+      \def\gly@join{: }%
+      \expandafter\gly@endq\@title\gly@mark?\gly@mark\gly@stop
+      \expandafter\gly@endx\@title\gly@mark!\gly@mark\gly@stop
+      \hypersetup{pdftitle={\@title\gly@join\gly@subtitle}}%
+    \fi\fi
+  \ifx\@pdfauthor\@empty\hypersetup{pdfauthor={\gly@pdfauthors}}\fi}}
+\def\gly@endq#1?\gly@mark#2\gly@stop{\gly@ifblank{#2}{}{\def\gly@join{ }}}
+\def\gly@endx#1!\gly@mark#2\gly@stop{\gly@ifblank{#2}{}{\def\gly@join{ }}}
+
+%% ---------------------------------------------------------------- abstract
+%% \keywords may be written in the preamble, inside the abstract, or after
+%% it as in arxiv.sty; in every case it is set inside the abstract block.
+\let\gly@keywords\@empty
+\newif\ifgly@inabstract
+\newcommand{\keywords}[1]{%
+  \ifgly@titledone
+    \ifgly@inabstract\gdef\gly@keywords{#1}%
+    \else\gdef\gly@keywords{#1}\par\vskip-10\gly@u\gly@printkeywords\vskip 14\gly@u
+      \@afterindentfalse\@afterheading\fi
+  \else\gdef\gly@keywords{#1}\fi}
+\newcommand{\gly@printkeywords}{\ifx\gly@keywords\@empty\else
+  \vskip 9\gly@u\noindent{\color{accent}\gly@label{Keywords}}\quad
+  {\small\def\and{\unskip\enspace\textperiodcentered\enspace\ignorespaces}%
+   \gly@keywords\par}%
+  \@ifundefined{pdfstringdefDisableCommands}{}{\ifx\@pdfkeywords\@empty
+    \let\gly@acc\@empty
+    \expandafter\gly@kwmeta\gly@keywords\and\gly@stop
+    \hypersetup{pdfkeywords={\gly@acc}}\fi}%
+  \global\let\gly@keywords\@empty\fi}
+% Keywords for the PDF metadata: split at \and, trimmed, joined by commas.
+\def\gly@kwmeta#1\and#2\gly@stop{%
+  \ifx\gly@acc\@empty\edef\gly@acc{\gly@trim{#1}}%
+  \else\edef\gly@acc{\unexpanded\expandafter{\gly@acc}, \gly@trim{#1}}\fi
+  \gly@ifblank{#2}{}{\gly@kwmeta#2\gly@stop}}
+\renewenvironment{abstract}{\par\gly@inabstracttrue
+  \addvspace{16\gly@u}%
+  {\color{hairline}\hrule \@height .5\p@}\vskip 11\gly@u
+  \noindent{\color{accent}\gly@label{\abstractname}}\par\nobreak\vskip 3\gly@u
+  \noindent\ignorespaces}%
+  {\par\global\gly@inabstractfalse\ifgly@peek\else\gly@closeabstract\fi}
+\newcommand{\gly@closeabstract}{\gly@printkeywords
+  \vskip 12\gly@u{\color{hairline}\hrule \@height .5\p@}\vskip 18\gly@u
+  \@afterindentfalse\@afterheading}
+% Looking past \end{abstract} for a trailing \keywords needs the kernel's
+% \end to finish exactly as it has since 2020; otherwise close at once.
+\newif\ifgly@peek
+\ifdefined\AddToHook
+  \begingroup
+  \edef\gly@a{\expandafter\meaning\csname end \endcsname}%
+  \edef\gly@b{\detokenize{\if@ignore \@ignorefalse \ignorespaces \fi}}%
+  \edef\gly@c{\def\noexpand\gly@d##1\gly@b##2\noexpand\@nil{\def\noexpand\gly@e{##2}}}%
+  \gly@c
+  \edef\gly@f{\gly@a\gly@b}%
+  \expandafter\gly@d\gly@f\@nil
+  \ifx\gly@e\gly@b\aftergroup\gly@peektrue\fi
+  \endgroup
+\fi
+\ifgly@peek
+  \AddToHook{env/abstract/after}{\gly@afterabstract}
+  \def\gly@afterabstract#1\fi{#1\fi\gly@look}
+\fi
+\newcommand{\gly@look}{\futurelet\gly@next\gly@look@i}
+\newcommand{\gly@look@i}{%
+  \ifx\gly@next\par\let\gly@do\gly@look@par
+  \else\ifx\gly@next\@sptoken\let\gly@do\gly@look@sp
+  \else\ifx\gly@next\keywords\let\gly@do\gly@look@kw
+  \else\let\gly@do\gly@closeabstract\fi\fi\fi\gly@do}
+\newcommand{\gly@look@par}[1]{\gly@look}
+\def\gly@look@sp{\afterassignment\gly@look\let\gly@next= }
+\newcommand{\gly@look@kw}[2]{\gdef\gly@keywords{#2}\gly@closeabstract}
+
+%% ---------------------------------------------------------------- supplement
+%% \supplement restarts figure, table and equation numbering as S1, S2, ...
+\newcommand{\supplement}{\clearpage
+  \setcounter{figure}{0}\setcounter{table}{0}\setcounter{equation}{0}%
+  \renewcommand{\thefigure}{S\arabic{figure}}%
+  \renewcommand{\thetable}{S\arabic{table}}%
+  \renewcommand{\theequation}{S\arabic{equation}}%
+  \@ifundefined{theHfigure}{}{%
+    \renewcommand{\theHfigure}{S\arabic{figure}}%
+    \renewcommand{\theHtable}{S\arabic{table}}%
+    \renewcommand{\theHequation}{S\arabic{equation}}}%
+  \ifgly@numbered
+    \setcounter{section}{0}\renewcommand{\thesection}{S\arabic{section}}%
+    \@ifundefined{theHsection}{}{\renewcommand{\theHsection}{S\arabic{section}}}%
+  \fi}
+\endinput

@@ -1,0 +1,106 @@
+% Compatibility test. \classopts, \galleyopts and \extras are set on the command line.
+\providecommand{\classopts}{11pt}
+\providecommand{\galleyopts}{}
+\providecommand{\extras}{}
+\documentclass[\classopts]{article}
+\usepackage[\galleyopts]{../galley}
+\extras
+\usepackage{amssymb,amsfonts,amsthm,mathtools,bm}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{graphicx,booktabs,url}
+\usepackage{subcaption}
+\usepackage{siunitx}
+\usepackage{listings}
+\usepackage[ruled]{algorithm2e}
+\usepackage{tikz}
+\usepackage{cleveref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}\newtheorem{definition}{Definition}
+
+\title{Compatibility of the Style with Common Packages: A Deliberately Long Title That Runs to Three Lines to Test the Title Block}
+\subtitle{With a subtitle as well}
+\author[1,2]{Ada Lovelace\thanks{Equal contribution.}}
+\author[1]{Carl Friedrich Gauss}
+\author[2]{Emmy Noether}
+\author[2,3]{Srinivasa Ramanujan}
+\author[3]{Sofya Kovalevskaya}
+\author[1]{Alan Turing}
+\author[4]{Grace Hopper}
+\author[4]{Katherine Johnson}
+\author[5,*]{Maryam Mirzakhani}
+\affil[1]{Department of Analytical Engines, University of London}
+\affil[2]{Mathematisches Institut, Georg-August-Universit\"at G\"ottingen}
+\affil[3]{Trinity College, University of Cambridge}
+\affil[4]{Langley Research Center}
+\affil[5]{Department of Mathematics, Stanford University}
+\affil[*]{Correspondence: \email{someone@example.org}}
+\keywords{compatibility \and packages \and regression test}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+First paragraph of the abstract.
+
+Second paragraph of the abstract, to check that a multi-paragraph abstract is indented and spaced like body text.
+\end{abstract}
+
+\section{Introduction}
+Text with $\mathbb{R}$, $\mathfrak{g}$, $\mathcal{L}$, $\bm{x}$, $\lesssim$, $\square$ and a quantity \qty{3.2}{\micro\metre}. See \cref{thm:a,fig:sub,tab:a,eq:a} and \Cref{sec:app}. A citation \cite{knuth}.
+
+\begin{theorem}\label{thm:a} Every bounded monotone sequence converges. \end{theorem}
+\begin{proof} By completeness. \end{proof}
+\begin{definition} A galley is a proof. \end{definition}
+\begin{equation}\label{eq:a} \coloneqq_{x} \; \sum_{i=1}^{n} x_i^2 \end{equation}
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}{.45\linewidth}\centering\tikz\draw[fill=gray!20] (0,0) rectangle (3,1.5);\caption{Left}\end{subfigure}\hfill
+\begin{subfigure}{.45\linewidth}\centering\tikz\draw[fill=gray!40] (0,0) circle (.75);\caption{Right}\end{subfigure}
+\caption{Subfigures.}\label{fig:sub}
+\end{figure}
+
+\begin{table}[t]
+\caption{A table with \texttt{siunitx} columns.}\label{tab:a}
+\centering
+\begin{tabular}{lS[table-format=2.2]S[table-format=1.3]}
+\toprule
+Name & {Value} & {Error} \\
+\midrule
+Alpha & 12.31 & 0.004 \\
+Beta & 3.20 & 0.120 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{algorithm}[t]
+\caption{Counting}
+\KwIn{datasets $D$}
+\KwOut{$S$}
+$U \gets \emptyset$\;
+\For{$d \in D$}{$U \gets U \cup (U_d \setminus A_d)$\;}
+\Return{$|U|$}\;
+\end{algorithm}
+
+\begin{lstlisting}[language=Python,basicstyle=\ttfamily\small]
+def s_index(datasets):
+    return len(set().union(*[d.users - d.authors for d in datasets]))
+\end{lstlisting}
+
+\subsection{A subsection}
+Some text.\footnote{A footnote.}
+\subsubsection{A subsubsection}
+Some text.
+\paragraph{A paragraph.} Some text.
+
+\appendix
+\section{An appendix}\label{sec:app}
+Text in the appendix.
+\subsection{Appendix subsection}
+More text.
+
+\begin{thebibliography}{9}
+\bibitem[Knuth(1984)]{knuth} D. E. Knuth. \emph{The \TeX book}. Addison-Wesley, 1984.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,73 @@
+% Stress test: numbered headings, long mathematics, wide material, and
+% arxiv.sty-style author blocks. Compile from this folder with pdflatex.
+\documentclass[11pt]{article}
+\usepackage{../galley}
+\usepackage{amsthm,amssymb}
+\newtheorem{theorem}{Theorem}
+\graphicspath{{../}}
+
+\title{A Stress Test of Headings, Mathematics and Floats}
+\author{\orcid{0000-0000-0000-0000}Ada Lovelace\thanks{Corresponding author.} \\ Department of Analytical Engines\\ University of London \\ \texttt{ada@london.example}
+  \And Carl Friedrich Gauss \\ Mathematisches Institut\\ Universit\"at G\"ottingen \\ \texttt{gauss@goettingen.example}
+  \And Emmy Noether \\ Mathematisches Institut\\ Universit\"at G\"ottingen \\ \texttt{noether@goettingen.example}}
+\renewcommand{\shorttitle}{A Stress Test}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+This document exercises the parts of the style that the preprint itself does not: numbered headings to three levels, long displayed equations, theorems, nested lists, code, footnotes and a floating table. It exists to find the places where the design breaks.
+\end{abstract}
+
+% keywords can be removed
+\keywords{typography \and preprints \and stress test}
+
+\input{stress-body}
+
+\section{Wide material}
+
+A starred float grows into both margins. Table~\ref{tab:wide} is the ten-column table from the preprint.
+
+\begin{table*}[t]
+\caption{A wide table set with \texttt{table*}: it is centred on the text block and may use both margins.}
+\label{tab:wide}
+\centering
+\begin{tabular}{@{}llrrrrrrll@{}}
+\toprule
+Domain & Pair filter & Pairs & Author wins & Ties & Control wins & Authors $S>0$ (\%) & Controls $S>0$ (\%) & Wilcoxon $p$ (adj.) & Sig. \\
+\midrule
+All Domains & All pairs & 315 & 106 & 170 & 39 & 36.5 & 16.8 & $2.6 \times 10^{-10}$ & *** \\
+All Domains & $S > 0$ pairs & 145 & 106 & 0 & 39 & 79.3 & 36.6 & $2.6 \times 10^{-10}$ & *** \\
+Life Sciences & All pairs & 82 & 13 & 57 & 12 & 20.7 & 14.6 & 0.399 &  \\
+Physical Sciences & All pairs & 195 & 84 & 91 & 20 & 45.6 & 16.4 & $2.6 \times 10^{-10}$ & *** \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/page-anatomy.pdf}
+\caption{A wide figure set with \texttt{figure*}. The caption runs the full width of the float, so it should be kept to a few lines; a long caption at this width is harder to read than the text beside it.}
+\label{fig:wide}
+\end{figure*}
+
+The same can be done for running material. A display that cannot reasonably be broken may be wrapped in the \texttt{wide} environment:
+\begin{wide}
+\begin{equation}
+  w_i =
+  \begin{cases}
+    T_i / N_i, & \text{if researcher $i$ has $N_i > 0$ datasets,} \\
+    0, & \text{otherwise,}
+  \end{cases}
+  \qquad
+  \mathbf{P} =
+  \begin{pmatrix}
+    p_{11} & \cdots & p_{1k} \\
+    \vdots & \ddots & \vdots \\
+    p_{k1} & \cdots & p_{kk}
+  \end{pmatrix},
+  \qquad
+  \hat{\theta} = \operatorname*{arg\,min}_{\theta\in\Theta}\; \frac{1}{n}\sum_{i=1}^{n} \ell\bigl(y_i, f_\theta(x_i)\bigr) + \lambda\,\lVert\theta\rVert_2^2 .
+\end{equation}
+\end{wide}
+Text resumes at the normal measure after the wide display, and the paragraph continues without indentation as it would after any equation.
+\end{document}
