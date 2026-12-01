@@ -1,6 +1,6 @@
 % Source of figures/page-anatomy.pdf. Compile with pdflatex.
 % Two US Letter pages drawn to scale (coordinates are inches) at 11pt Charter:
-% measure 5.41in, top margin 1.15in, bottom 1.3in, starred floats 6.91in.
+% measure 5.68in, top margin 1.15in, bottom 1.3in, starred floats 7.00in.
 \documentclass[tikz,border=1pt]{standalone}
 \usepackage[T1]{fontenc}
 \usepackage{XCharter}
@@ -23,23 +23,23 @@
   %% ------------------------------------------------ page one
   \begin{scope}
     \fill[paper] (0,0) rectangle (8.5,11); \draw[line,line width=.3pt] (0,0) rectangle (8.5,11);
-    \fill[accent] (1.545,9.80) rectangle ++(0.75,-0.07);              % kicker
-    \fill[line]   (2.45,9.80) rectangle ++(1.25,-0.07);
-    \fill[ink]    (1.545,9.50) rectangle ++(4.4,-0.2);                % title
-    \fill[ink]    (1.545,9.16) rectangle ++(2.6,-0.2);
-    \fill[quiet!70] (1.545,8.66) rectangle ++(2.9,-0.09);             % authors
-    \fill[line]   (1.545,8.42) rectangle ++(2.2,-0.06);
-    \draw[line,line width=.4pt] (1.545,8.08) -- ++(5.41,0);           % abstract
-    \fill[accent] (1.545,7.90) rectangle ++(0.7,-0.06);
-    \textlines{1.545}{7.66}{5.41}{6}
-    \fill[paper] (5.2,6.67) rectangle ++(1.8,-0.09);
-    \draw[line,line width=.4pt] (1.545,6.32) -- ++(5.41,0);
-    \fill[accent] (1.26,5.90) rectangle ++(0.12,-0.13);               % hung number
-    \fill[ink]    (1.545,5.90) rectangle ++(1.7,-0.13);
-    \textlines{1.545}{5.56}{5.41}{9}
-    \fill[paper] (4.1,3.97) rectangle ++(2.9,-0.09);
-    \textlines{1.545}{3.76}{5.41}{11}
-    \fill[paper] (1.5,3.77) rectangle ++(0.27,-0.09);
+    \fill[accent] (1.41,9.80) rectangle ++(0.75,-0.07);              % kicker
+    \fill[line]   (2.31,9.80) rectangle ++(1.25,-0.07);
+    \fill[ink]    (1.41,9.50) rectangle ++(4.6,-0.2);                % title
+    \fill[ink]    (1.41,9.16) rectangle ++(2.7,-0.2);
+    \fill[quiet!70] (1.41,8.66) rectangle ++(3.0,-0.09);             % authors
+    \fill[line]   (1.41,8.42) rectangle ++(2.3,-0.06);
+    \draw[line,line width=.4pt] (1.41,8.08) -- ++(5.68,0);           % abstract
+    \fill[accent] (1.41,7.90) rectangle ++(0.7,-0.06);
+    \textlines{1.41}{7.66}{5.68}{6}
+    \fill[paper] (5.3,6.67) rectangle ++(1.9,-0.09);
+    \draw[line,line width=.4pt] (1.41,6.32) -- ++(5.68,0);
+    \fill[accent] (1.12,5.90) rectangle ++(0.12,-0.13);               % hung number
+    \fill[ink]    (1.41,5.90) rectangle ++(1.7,-0.13);
+    \textlines{1.41}{5.56}{5.68}{9}
+    \fill[paper] (4.2,3.97) rectangle ++(3.0,-0.09);
+    \textlines{1.41}{3.76}{5.68}{11}
+    \fill[paper] (1.36,3.77) rectangle ++(0.27,-0.09);
     \fill[line]  (4.2,0.72) rectangle ++(0.1,-0.07);                  % page number
     \node[lnote] at (-0.25,9.77) {kicker and date};
     \node[lnote] at (-0.25,9.23) {title, flush left};
@@ -51,18 +51,18 @@
   %% ------------------------------------------------ a later page
   \begin{scope}[xshift=5.7cm]
     \fill[paper] (0,0) rectangle (8.5,11); \draw[line,line width=.3pt] (0,0) rectangle (8.5,11);
-    \fill[line] (1.545,10.22) rectangle ++(1.9,-0.06);                % running head
-    \fill[line] (6.355,10.22) rectangle ++(0.6,-0.06);
-    \textlines{1.545}{9.85}{5.41}{7}
-    \fill[paper] (5.6,8.66) rectangle ++(1.4,-0.09);
-    \fill[line!45] (0.795,8.05) rectangle ++(6.91,-2.6);              % figure*
-    \draw[line,line width=.3pt] (0.795,8.05) rectangle ++(6.91,-2.6);
-    \fill[ink!80] (1.545,5.22) rectangle ++(0.55,-0.06);              % caption on the measure
-    \fill[line] (2.18,5.22) rectangle ++(4.775,-0.06);
-    \fill[line] (1.545,5.05) rectangle ++(3.3,-0.06);
-    \fill[accent] (1.2,4.42) rectangle ++(0.18,-0.11);                % hung number
-    \fill[ink]  (1.545,4.42) rectangle ++(1.3,-0.11);
-    \textlines{1.545}{4.12}{5.41}{13}
+    \fill[line] (1.41,10.22) rectangle ++(1.9,-0.06);                % running head
+    \fill[line] (6.49,10.22) rectangle ++(0.6,-0.06);
+    \textlines{1.41}{9.85}{5.68}{7}
+    \fill[paper] (5.7,8.66) rectangle ++(1.5,-0.09);
+    \fill[line!45] (0.75,8.05) rectangle ++(7.00,-2.6);              % figure*
+    \draw[line,line width=.3pt] (0.75,8.05) rectangle ++(7.00,-2.6);
+    \fill[ink!80] (1.41,5.22) rectangle ++(0.55,-0.06);              % caption on the measure
+    \fill[line] (2.04,5.22) rectangle ++(5.05,-0.06);
+    \fill[line] (1.41,5.05) rectangle ++(3.4,-0.06);
+    \fill[accent] (1.06,4.42) rectangle ++(0.18,-0.11);                % hung number
+    \fill[ink]  (1.41,4.42) rectangle ++(1.3,-0.11);
+    \textlines{1.41}{4.12}{5.68}{13}
     \fill[line]  (4.2,0.72) rectangle ++(0.1,-0.07);
     \node[rnote] at (8.75,10.19) {running head};
     \node[rnote] at (8.75,6.75)  {a starred float grows\\into both margins};
@@ -70,10 +70,10 @@
     \node[rnote] at (8.75,1.85)  {ragged bottom};
     \node[rnote] at (8.75,0.69)  {page number};
     % dimensions
-    \draw[dim] (1.545,-0.45) -- (6.955,-0.45);
-    \node[quiet,anchor=north] at (4.25,-0.52) {measure: 2.8 alphabets, about 84 characters};
-    \draw[dim] (0.795,-1.3) -- (7.705,-1.3);
-    \node[quiet,anchor=north] at (4.25,-1.37) {\texttt{figure*}, \texttt{table*}: the measure plus 1.5\,in};
+    \draw[dim] (1.41,-0.45) -- (7.09,-0.45);
+    \node[quiet,anchor=north] at (4.25,-0.52) {measure: 2.95 alphabets, about 88 characters};
+    \draw[dim] (0.75,-1.3) -- (7.75,-1.3);
+    \node[quiet,anchor=north] at (4.25,-1.37) {\texttt{figure*}, \texttt{table*}: up to paper width minus 1.5\,in};
   \end{scope}
 \end{tikzpicture}
 \end{document}

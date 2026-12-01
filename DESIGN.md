@@ -13,7 +13,7 @@ stress test of long equations, theorems, lists, code and footnotes
 | | `arxiv.sty` | v1 | v2 | Galley |
 |---|---|---|---|---|
 | Typeface | Times, Computer Modern math | Charter, matched math | Times, matched math | Charter, matched math (Palatino, Times as options) |
-| Characters per line, measured | 118 | 83 | 100 | 84 at every size and face |
+| Characters per line, measured | 118 | 83 | 100 | 88 at every size and face |
 | Leading | 10/11 pt | 11/14.5 pt | 11/13.6 pt | 11/14.5 pt |
 | Paragraphs | spaced, flush bottom | indented, ragged bottom | spaced, flush bottom | indented, ragged bottom |
 | Title | centred small caps between bars | flush left, bold | centred small caps between bars | flush left, bold |
@@ -130,12 +130,54 @@ hyphenation; reference lists set a size down with or without `natbib`;
 section numbers sit un-hung in two-column mode so they do not fall into the
 gutter.
 
+## v1.1 refinements
+
+A full template audit and test pass on TeX Live 2025 (plus lessons from
+typesetting the full S-index preprint) surfaced concrete edge cases and
+quiet-corner inconsistencies, all fixed in v1.1:
+
+- **Measure.** Widened slightly from 2.8 to 2.95 lowercase alphabets (~88
+  characters per line; 5.68 in text with 1.41 in side margins on US Letter at
+  11pt Charter) so the side margins sit in proportion with the 1.30 in bottom
+  margin while keeping comfortable line tracking and room for hung numbers.
+- **Math-safe running head and dynamic `\headeright`.** Long titles
+  containing inline math with spaces (`$O(n \log n)$`, `\(L^2(\mathbb{R}^d)\)`)
+  or `\\[..]` no longer crash word truncation, and `\gly@headmax` now
+  subtracts the measured width of `\headeright` instead of hardcoding
+  `0.7\textwidth`.
+- **`wide` with `multline`.** Removing the duplicate `\@totalleftmargin`
+  shift in horizontal mode keeps `equation`, `align`, `gather` and `multline`
+  identically aligned in both horizontal and vertical mode.
+- **`nofonts` and package hygiene.** `amsmath`, `amsthm` and pdfLaTeX `T1`
+  encoding now always load; under `nofonts`, a user font loaded after
+  `galley` is re-measured at `begindocument/before` (unless `\geometry` was
+  overridden). Pre-loading `natbib`, `microtype` or `hyperref` with custom
+  options no longer causes option clashes.
+- **One true left axis.** Affiliation marks and footnote numbers now hang in
+  the left margin in single-column mode (solving `10+` affiliation collisions
+  and wrapped-line snap-back), `subsubsection` numbers stay upright in the
+  margin, and opening text after an abstract-less `\maketitle` starts flush
+  left. `\@thanks` runs before `\addvspace{16\gly@u}` so it no longer doubles
+  the space above `abstract`.
+- **Quiet navigation and end matter.** Table-of-contents links accent page
+  numbers only (`linktoc=page`); bibliographies are set ragged-right with
+  grey URLs; URLs break before dots and hyphens (Chicago rule) by safely
+  appending to `\UrlSpecials` with a higher mid-word penalty (`9500`); and
+  the `declarations` environment handles end-matter statements cleanly.
+- **Engine polish.** Loading math fonts before OpenType text packages under
+  LuaLaTeX/XeLaTeX removes `OT1/XCharter(0)` warnings; `sourcesanspro` and
+  `sourcecodepro` pair with Charter on Unicode engines; `\orcid` scales with
+  `\gly@u`, works prefix or suffix, and uses `\sffamily\bfseries`; `beramono`
+  sits at `.81` with `\small` verbatim blocks; tracked-cap labels tighten
+  from `90` to `70`; and `\gly@afterabstract` matches `\end`'s exact trailing
+  conditional so other hooks on `env/abstract/after` pass through untouched.
+
 ## Known limits
 
-- Tested with TeX Live 2023. arXiv's default is now TeX Live 2025; the one
-  kernel-dependent feature (picking up `\keywords` written after
-  `\end{abstract}`) detects the kernel and, if it does not recognise it,
-  prints the keywords just below the abstract instead.
+- Tested with TeX Live 2023 and 2025. The one kernel-dependent feature
+  (picking up `\keywords` written after `\end{abstract}`) detects the kernel
+  and, if it does not recognise it, prints the keywords just below the
+  abstract instead.
 - Two-column mode works but is not the design's purpose.
 - `\And` author blocks suit two to four authors; use `\author[..]` and
   `\affil` beyond that.

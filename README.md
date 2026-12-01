@@ -13,7 +13,7 @@ and the same commands as the popular
 ## Quick start
 
 ```latex
-\pdfoutput=1
+\pdfoutput=1                     % for arXiv pdfLaTeX (remove for XeLaTeX)
 \documentclass[11pt]{article}
 \usepackage{galley}
 
@@ -44,8 +44,8 @@ pdflatex template && bibtex template && pdflatex template && pdflatex template
 
 ## What it does
 
-- **A readable line.** The text block is 2.8 lowercase alphabets of the body
-  face wide, about 84 characters, whatever the type size or typeface. Common
+- **A readable line.** The text block is 2.95 lowercase alphabets of the body
+  face wide, about 88 characters, whatever the type size or typeface. Common
   set-ups run to 97 (`article` with one-inch margins) or 118 (`arxiv.sty`).
 - **Matched mathematics.** Charter by default, with Palatino and Times as
   options, each with a math font designed for it.
@@ -53,7 +53,9 @@ pdflatex template && bibtex template && pdflatex template && pdflatex template
   margins, with the caption kept on the measure. The `wide` environment does
   the same for an equation or a table in the running text.
 - **One axis, one colour.** Everything starts on the left edge of the text;
-  section numbers hang in the margin. The accent marks links and labels only.
+  section numbers, affiliation marks and footnote numbers hang in the margin.
+  The accent marks interactive elements and a few small labels; reference-list
+  URLs are set in grey and table-of-contents links accent page numbers only.
 - **A complete title page.** Subtitle, any number of authors with shared
   affiliations, ORCID marks without an image file, keywords inside the
   abstract block, and PDF title, author and keyword metadata filled in
@@ -62,7 +64,9 @@ pdflatex template && bibtex template && pdflatex template && pdflatex template
   `\thanks`, `\shorttitle`, `\headeright` and `\undertitle` work as before.
   The `template.tex` of `arxiv.sty` compiles unchanged after swapping the
   package name.
-- **Supplements.** `\supplement` numbers the figures, tables and equations
+- **End matter and supplements.** The `declarations` environment sets run-in
+  statements (contributions, funding, competing interests, code/data
+  availability), and `\supplement` numbers the figures, tables and equations
   that follow as S1, S2, ...
 
 ## Options
@@ -83,7 +87,11 @@ white. Any other colour: `\definecolor{accent}{HTML}{1B4B82}` after loading.
 
 Class options work as usual: `10pt`, `11pt`, `12pt`, `a4paper`. The style
 loads `amsmath`, `amsthm`, `graphicx`, `booktabs`, `caption`, `natbib`,
-`xcolor` and `hyperref`; load other packages after it.
+`xcolor` and `hyperref`. Load packages that take custom options (or must
+precede `hyperref`, such as `algorithm` or `footmisc`) before `galley`, and
+packages such as `cleveref` after it. With `nofonts`, a text font loaded
+after `galley` still gets the 2.95-alphabet measure automatically unless you
+override `\geometry`.
 
 ## Submitting to arXiv
 
@@ -105,9 +113,10 @@ else is needed.
 
 ## Compatibility
 
-Tested with TeX Live 2023 under pdfLaTeX, LuaLaTeX and XeLaTeX, with
-`amssymb`, `mathtools`, `siunitx`, `subcaption`, `algorithm2e`, `listings`,
-TikZ and `cleveref`. arXiv's default compiler is TeX Live 2025.
+Tested with TeX Live 2023 and 2025 under pdfLaTeX, LuaLaTeX and XeLaTeX,
+with `amssymb`, `mathtools`, `siunitx`, `subcaption`, `algorithm`,
+`algorithm2e`, `listings`, TikZ and `cleveref`. arXiv's default compiler is
+TeX Live 2025.
 
 ## Credits
 

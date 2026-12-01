@@ -1,6 +1,6 @@
 % template.tex: a demonstration of galley.sty, and its manual.
 % Compile: pdflatex template && bibtex template && pdflatex template && pdflatex template
-\pdfoutput=1                     % tells arXiv to use pdfLaTeX
+\pdfoutput=1                     % tells arXiv to use pdfLaTeX (remove for XeLaTeX)
 \documentclass[11pt]{article}    % 10pt and 12pt work too; so does a4paper
 \usepackage{galley}              % options: see Section 2
 \usepackage{lipsum}              % filler text; delete it
@@ -31,7 +31,7 @@
 \maketitle
 
 \begin{abstract}
-Galley is a small style file that turns the standard \texttt{article} class into a preprint that is pleasant to read on a screen and on paper. Its line length is derived from the typeface rather than from the paper, so that every size and font option gives a line of about eighty characters; text and mathematics are cut from the same design; and the page is held together by one left-hand axis and one accent colour. Wide figures, tables and equations may grow into the margins with the familiar \texttt{figure*}, \texttt{table*} and a \texttt{wide} environment. It accepts the commands of the widely used \texttt{arxiv.sty}, so most papers change style by changing one line, and it needs nothing outside TeX~Live. This document shows every part of the style and explains how to use it.
+Galley is a small style file that turns the standard \texttt{article} class into a preprint that is pleasant to read on a screen and on paper. Its line length is derived from the typeface rather than from the paper, so that every size and font option gives a line of about eighty-eight characters; text and mathematics are cut from the same design; and the page is held together by one left-hand axis and one accent colour. Wide figures, tables and equations may grow into the margins with the familiar \texttt{figure*}, \texttt{table*} and a \texttt{wide} environment. It accepts the commands of the widely used \texttt{arxiv.sty}, so most papers change style by changing one line, and it needs nothing outside TeX~Live. This document shows every part of the style and explains how to use it.
 \end{abstract}
 \keywords{preprints \and typography \and \LaTeX{} \and arXiv}
 
@@ -43,11 +43,11 @@ Most preprints are set either in the default \texttt{article} class, whose wide 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/line-length.pdf}
-  \caption{Characters per line, measured on the same text set in each style on US Letter paper. Galley keeps the line near eighty characters at every size and in every typeface it offers.}
+  \caption{Characters per line, measured on the same text set in each style on US Letter paper. Galley keeps the line near eighty-eight characters at every size and in every typeface it offers.}
   \label{fig:measure}
 \end{figure}
 
-Galley starts from the line instead of the page. The text block is exactly 2.8~lowercase alphabets of the body face wide, and the margins are whatever remains. The result is a calm block that also comes up larger when a reader fits the page to the width of a laptop screen. The rest of the design follows from a few rules:
+Galley starts from the line instead of the page. The text block is exactly 2.95~lowercase alphabets of the body face wide, and the margins are whatever remains. The result is a calm block that also comes up larger when a reader fits the page to the width of a laptop screen. The rest of the design follows from a few rules:
 \begin{itemize}
   \item One typeface family, with mathematics designed to match it, so that formulas do not change colour in the middle of a sentence.
   \item One axis. Title, authors, abstract, headings and captions all start on the left edge of the text; section numbers hang in the margin.
@@ -71,7 +71,7 @@ Put \texttt{galley.sty} next to your \texttt{.tex} file and load it after the cl
 \documentclass[11pt]{article}
 \usepackage[options]{galley}
 \end{verbatim}
-The style loads \texttt{amsmath}, \texttt{amsthm}, \texttt{graphicx}, \texttt{booktabs}, \texttt{caption}, \texttt{natbib}, \texttt{xcolor} and \texttt{hyperref}, so a minimal document needs nothing else. Load your other packages after it. Table~\ref{tab:options} lists the options.
+The style loads \texttt{amsmath}, \texttt{amsthm}, \texttt{graphicx}, \texttt{booktabs}, \texttt{caption}, \texttt{natbib}, \texttt{xcolor} and \texttt{hyperref}. Load packages with custom options (or those that must precede \texttt{hyperref}, such as \texttt{algorithm} or \texttt{footmisc}) before \texttt{galley}, and \texttt{cleveref} after it. Table~\ref{tab:options} lists the options.
 
 \begin{table}[t]
   \caption{Package options. Defaults are marked with an asterisk.}
@@ -104,11 +104,11 @@ The style loads \texttt{amsmath}, \texttt{amsthm}, \texttt{graphicx}, \texttt{bo
 \affil[2]{Royal Astronomical Society, London}
 \affil[*]{Correspondence: \email{ada@example.org}}
 \end{verbatim}
-For two to four authors, the blocks of \texttt{arxiv.sty} also work unchanged, with a name, an affiliation and an address on successive lines and \verb|\And| between authors (\verb|\AND| forces a new row). \verb|\thanks| gives a footnote in either form, and \verb|\orcid{0000-0000-0000-0000}| before a name draws a linked ORCID~iD mark without an image file.
+For two to four authors, the blocks of \texttt{arxiv.sty} also work unchanged, with a name, an affiliation and an address on successive lines and \verb|\And| between authors (\verb|\AND| forces a new row). \verb|\thanks| gives a footnote in either form, and \verb|\orcid{0000-0000-0000-0000}| before or immediately after a name draws a linked ORCID~iD mark without an image file.
 
 \paragraph{Title page.} \verb|\subtitle| adds a second line under the title. The PDF title, authors and keywords are filled in automatically from the title page. \verb|\keywords{a \and b}| may be written in the preamble, inside the abstract, or straight after it; in every case the keywords are set inside the abstract block. If the title is too long for the running head, it is shortened at a word and the log suggests setting \verb|\shorttitle|.
 
-\paragraph{Supplementary material.} \verb|\supplement| starts a new page and numbers the figures, tables and equations that follow as S1, S2 and so on.
+\paragraph{End matter.} \texttt{declarations} sets run-in statements; \verb|\supplement| starts a new page and numbers what follows as S1, S2 and so on.
 
 \section{Mathematics}
 \label{sec:math}
@@ -196,7 +196,7 @@ Captions are set a size smaller than the text, with a bold label, and table capt
   \end{tabular}
 \end{table*}
 
-Citations use \texttt{natbib}: numbered by default \citep{hirsch2005index,bringhurst2004elements}, as superscripts with the \texttt{super} option, or as author and year with \texttt{authoryear}, where \citet{hirsch2005index} gives the author's name in running text. Lists, quotations and code are set to the same axis:
+Citations use \texttt{natbib}: numbered by default \citep{hirsch2005index,bringhurst2004elements}, as superscripts with the \texttt{super} option, or as author and year with \texttt{authoryear}, where \citet{hirsch2005index} gives the author's name in running text. Lists and quotations share an indent, while code aligns with the text axis:
 \begin{enumerate}
   \item A numbered item, long enough to wrap onto a second line so that its hanging indent can be compared with the indent of a paragraph.
   \item A second item, with a nested list:
@@ -214,7 +214,7 @@ def s_index(datasets):
         users |= d.citing_authors - d.authors
     return len(users)
 \end{verbatim}
-Long addresses break at punctuation, as in \url{https://github.com/kourgeorge/arxiv-style/blob/master/arxiv.sty}.
+Long addresses break at punctuation (and before dots and hyphens, following the Chicago rule), as in \url{https://github.com/kourgeorge/arxiv-style/blob/master/arxiv.sty}.
 
 \section{Submitting to arXiv}
 \label{sec:arxiv}
@@ -222,13 +222,18 @@ Long addresses break at punctuation, as in \url{https://github.com/kourgeorge/ar
 Upload \texttt{galley.sty} with your \texttt{.tex} file and figures, and keep \verb|\pdfoutput=1| in the first lines of the main file. If you use BibTeX, upload the \texttt{.bib} file; arXiv now runs the bibliography itself. All the fonts the style uses are part of TeX~Live, which arXiv runs, so nothing else needs to be uploaded.
 
 \subsection{A second-level heading}
-\lipsum[1][1-5]
+\lipsum[1][1-3]
 
 \subsubsection{A third-level heading}
-\lipsum[2][1-4]
+\lipsum[2][1-2]
 
 \section*{Acknowledgements}
 Galley builds on \texttt{arxiv.sty} by George Kour, whose interface it keeps.
+
+\begin{declarations}
+  \item[Code availability] The style, manual and tests live in a single repository alongside this document.
+  \item[License] Released under the MIT License.
+\end{declarations}
 
 \bibliographystyle{unsrtnat}
 \bibliography{references}

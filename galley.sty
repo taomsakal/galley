@@ -20,7 +20,7 @@
 %% Additions to plain LaTeX
 %%   \subtitle{..}  \author[1,*]{..}  \affil[1]{..}  \email{..}  \orcid{..}
 %%   \keywords{a \and b}  \shorttitle  \headeright  \undertitle
-%%   figure* and table* (wider than the text)  wide  \supplement
+%%   figure* and table* (wider than the text)  wide  \supplement  declarations
 %%
 %% Compatible with the commands of arxiv.sty by George Kour
 %% (https://github.com/kourgeorge/arxiv-style): \keywords, \And, \AND,
@@ -29,11 +29,11 @@
 %% George Kour), which in turn derives from the NeurIPS style.
 %%
 %% Works with pdfLaTeX (what arXiv runs), LuaLaTeX and XeLaTeX; tested with
-%% TeX Live 2023. Every font it uses ships with TeX Live.
+%% TeX Live 2023 and 2025. Every font it uses ships with TeX Live.
 %%
 %% Copyright (c) 2026 Taom Sakal. MIT License; see LICENSE.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{galley}[2026/11/15 v1.0 Galley: a preprint style for arXiv]
+\ProvidesPackage{galley}[2026/11/30 v1.1 Galley: a preprint style for arXiv]
 
 %% ---------------------------------------------------------------- options
 \newcommand*{\gly@face}{charter}
@@ -71,42 +71,61 @@
 \RequirePackage{etoolbox}
 
 %% ---------------------------------------------------------------- typeface
-%% Text and mathematics come from one design. amsmath and amsthm are loaded
-%% first because the math fonts must see them; amssymb is then marked as
-%% loaded, since the math fonts already provide its symbols.
+%% Text and mathematics come from one design. amsmath and amsthm are always
+%% loaded (including under nofonts), and under pdfLaTeX T1 encoding is always
+%% set. Under LuaLaTeX and XeLaTeX the legacy math package is loaded before
+%% the OpenType text package so math operators do not look for an OT1 face.
 \newcommand*{\gly@leading}{1.066}       % 11pt type on a 14.5pt baseline
+\ifPDFTeX\RequirePackage[T1]{fontenc}\fi
+\RequirePackage{amsmath,amsthm}
 \def\gly@tmp{none}
-\ifx\gly@face\gly@tmp\else
-  \ifPDFTeX\RequirePackage[T1]{fontenc}\fi
-  \RequirePackage{amsmath,amsthm}
+\ifx\gly@face\gly@tmp
+  \ifPDFTeX\RequirePackage{anyfontsize}\fi
+\else
   \def\gly@tmp{charter}\ifx\gly@face\gly@tmp
-    \RequirePackage{XCharter}
-    \RequirePackage[xcharter,vvarbb]{newtxmath}
     \ifPDFTeX
+      \RequirePackage{XCharter}
+      \RequirePackage[xcharter,vvarbb]{newtxmath}
       \RequirePackage[scaled=.95]{sourcesanspro}
-      \RequirePackage[scaled=.84]{beramono}
+      \RequirePackage[scaled=.81]{beramono}
+    \else
+      \RequirePackage[xcharter,vvarbb]{newtxmath}
+      \RequirePackage{XCharter}
+      \RequirePackage[scaled=.95]{sourcesanspro}
+      \RequirePackage[scaled=.82]{sourcecodepro}
     \fi
   \fi
   \def\gly@tmp{palatino}\ifx\gly@face\gly@tmp
-    \RequirePackage{newpxtext}
-    \RequirePackage[vvarbb]{newpxmath}
+    \ifPDFTeX
+      \RequirePackage{newpxtext}
+      \RequirePackage[vvarbb]{newpxmath}
+    \else
+      \RequirePackage[vvarbb]{newpxmath}
+      \RequirePackage{newpxtext}
+    \fi
     \renewcommand*{\gly@leading}{1.085}
   \fi
   \def\gly@tmp{times}\ifx\gly@face\gly@tmp
-    \RequirePackage[helvratio=.9]{newtxtext}
-    \RequirePackage[vvarbb]{newtxmath}
+    \ifPDFTeX
+      \RequirePackage[helvratio=.9]{newtxtext}
+      \RequirePackage[vvarbb]{newtxmath}
+    \else
+      \RequirePackage[vvarbb]{newtxmath}
+      \RequirePackage[helvratio=.9]{newtxtext}
+    \fi
     \renewcommand*{\gly@leading}{1.04}
   \fi
   \@ifpackageloaded{amssymb}{}{\@namedef{ver@amssymb.sty}{2013/01/14}}
   \@ifpackageloaded{amsfonts}{}{\@namedef{ver@amsfonts.sty}{2013/01/14}}
 \fi
-\ifPDFTeX
-  \RequirePackage[protrusion=true,expansion=true,tracking=true]{microtype}
-\else\ifLuaTeX
-  \RequirePackage[protrusion=true,expansion=true,tracking=true]{microtype}
-\else
-  \RequirePackage[protrusion=true]{microtype}
-\fi\fi
+\@ifpackageloaded{microtype}{}{%
+  \ifPDFTeX
+    \RequirePackage[protrusion=true,expansion=true,tracking=true]{microtype}
+  \else\ifLuaTeX
+    \RequirePackage[protrusion=true,expansion=true,tracking=true]{microtype}
+  \else
+    \RequirePackage[protrusion=true]{microtype}
+  \fi\fi}
 % Letterspacing for capitals; XeTeX cannot track, so it sets them plain.
 \ifXeTeX
   \newcommand{\gly@ls}[2][]{#2}
@@ -114,6 +133,8 @@
   \newcommand{\gly@ls}[2][]{\textls[#1]{#2}}
   \SetTracking{encoding={*}, shape=sc}{40}
 \fi
+% Display verbatim blocks sit a size down while inline \verb matches \texttt.
+\AtBeginEnvironment{verbatim}{\small}
 
 %% ---------------------------------------------------------------- colour
 %% One accent, used for what is interactive and for little else: links, the
@@ -126,15 +147,18 @@
 \definecolor{hairline}{HTML}{B4B9C0}    % rules
 
 %% ---------------------------------------------------------------- the page
-%% The measure is 2.8 lowercase alphabets of the text face, about eighty
+%% The measure is 2.95 lowercase alphabets of the text face, about eighty-eight
 %% characters with spaces, whatever the typeface or the size option. The
 %% margins are what is left. All other dimensions are multiples of \gly@u,
 %% one eleventh of the type size, so 10pt and 12pt scale in proportion.
+%% If a user loads another text font after galley (e.g. with nofonts), the
+%% measure is recomputed at begindocument/before unless geometry was changed.
 \linespread{\gly@leading}\normalfont\normalsize
 \newlength{\gly@u}\setlength{\gly@u}{\dimexpr\f@size pt/11\relax}
 \newlength{\gly@measure}
 \settowidth{\gly@measure}{abcdefghijklmnopqrstuvwxyz}
-\setlength{\gly@measure}{2.8\gly@measure}
+\setlength{\gly@measure}{2.95\gly@measure}
+\edef\gly@init@rm{\rmdefault}
 \RequirePackage{geometry}
 \if@twocolumn
   \geometry{hmargin=0.75in, top=1in, bottom=1.1in, columnsep=2em,
@@ -142,6 +166,22 @@
 \else
   \geometry{textwidth=\gly@measure, top=1.15in, bottom=1.3in,
     headheight=14pt, headsep=22pt, footskip=34pt, heightrounded}
+  \edef\gly@init@tw{\Gm@textwidth}
+  \edef\gly@init@lm{\Gm@lmargin}
+\fi
+\ifdefined\AddToHook
+  \AddToHook{begindocument/before}{%
+    \if@twocolumn\else
+      \normalfont\normalsize
+      \edef\gly@cur@rm{\rmdefault}%
+      \ifx\gly@cur@rm\gly@init@rm\else
+        \ifx\Gm@textwidth\gly@init@tw\ifx\Gm@lmargin\gly@init@lm
+          \settowidth{\gly@measure}{abcdefghijklmnopqrstuvwxyz}%
+          \setlength{\gly@measure}{2.95\gly@measure}%
+          \geometry{textwidth=\gly@measure}%
+        \fi\fi
+      \fi
+    \fi}
 \fi
 % Width that starred floats and the wide environment may grow to.
 \newlength{\gly@full}
@@ -163,12 +203,13 @@
 
 %% ---------------------------------------------------------------- headings
 %% Numbers hang in the margin so that every heading starts on the text axis.
+%% \upshape keeps marginal numbers upright even on italic subsubsections.
 \ifgly@numbered\setcounter{secnumdepth}{3}\else\setcounter{secnumdepth}{0}\fi
 \if@twocolumn
-  \renewcommand{\@seccntformat}[1]{{\color{accent}\csname the#1\endcsname}\hskip 0.7em}
+  \renewcommand{\@seccntformat}[1]{{\upshape\color{accent}\csname the#1\endcsname}\hskip 0.7em}
 \else
   \renewcommand{\@seccntformat}[1]{%
-    \llap{{\color{accent}\csname the#1\endcsname}\hskip 0.8em}}
+    \llap{{\upshape\color{accent}\csname the#1\endcsname}\hskip 0.8em}}
 \fi
 \renewcommand{\section}{\@startsection{section}{1}{\z@}%
   {-24\gly@u \@plus -4\gly@u \@minus -2\gly@u}{7\gly@u \@plus 1\gly@u}%
@@ -250,7 +291,6 @@
     \item\relax
     \topsep 6\gly@u \@plus 2\gly@u \@minus 2\gly@u\relax  % for what is nested
   \else\gly@widevfalse
-    \advance\@totalleftmargin-\gly@wideshift
     \setlength{\linewidth}{\gly@full}%
     \everydisplay\expandafter{\the\everydisplay
       \displayindent\dimexpr\displayindent-\gly@wideshift\relax
@@ -264,42 +304,64 @@
 \setlength{\@fpbot}{\z@ \@plus 1fil}
 
 %% ---------------------------------------------------------------- footnotes
+%% Footnote numbers hang in the left margin in single-column mode, like
+%% section numbers; in two-column mode they sit inside the column.
 \renewcommand{\footnoterule}{\kern-3\p@
   {\color{hairline}\hrule \@width 4em \@height .4\p@}\kern 2.6\p@}
-\renewcommand{\@makefntext}[1]{\leftskip 1.4em\parindent 1em\noindent
-  \llap{\hb@xt@1.4em{\@thefnmark.\hss}}#1}
+\if@twocolumn
+  \renewcommand{\@makefntext}[1]{\leftskip 1.4em\parindent 1em\noindent
+    \llap{\hb@xt@1.4em{\@thefnmark.\hss}}#1}
+\else
+  \renewcommand{\@makefntext}[1]{\leftskip\z@\parindent 1em\noindent
+    \llap{\@thefnmark.\hskip 0.45em}#1}
+\fi
 \setlength{\skip\footins}{14\gly@u \@plus 4\gly@u \@minus 2\gly@u}
 
 %% ---------------------------------------------------------------- citations
+%% References are set a size down and ragged right, so DOIs, URLs and
+%% abbreviated titles do not stretch word spaces across a narrow measure.
 \ifgly@natbib
-  \RequirePackage[\gly@natbibopts]{natbib}
-  \renewcommand{\bibfont}{\small}
+  \@ifpackageloaded{natbib}{}{\RequirePackage[\gly@natbibopts]{natbib}}
+  \renewcommand{\bibfont}{\small\raggedright}
   \setlength{\bibsep}{3\gly@u \@plus 1\gly@u}
   \ifgly@super\renewcommand{\bibnumfmt}[1]{#1.}\fi
 \else
-  % Without natbib: the same size for a plain thebibliography or biblatex.
-  \AtBeginEnvironment{thebibliography}{\small}
-  \AtBeginDocument{\@ifpackageloaded{biblatex}{\renewcommand*{\bibfont}{\small}}{}}
+  % Without natbib: the same size and rag for a plain thebibliography or biblatex.
+  \AtBeginEnvironment{thebibliography}{\small\raggedright}
+  \AtBeginDocument{\@ifpackageloaded{biblatex}{%
+    \renewcommand*{\bibfont}{\small\raggedright}}{}}
 \fi
 
 %% ---------------------------------------------------------------- links
-%% URLs are set in the text face. They break by preference after
-%% punctuation, and inside a word only when nothing else will do.
+%% URLs are set in the text face. They break by preference after a slash or
+%% other punctuation, and inside a word only as a last resort. Dots and
+%% hyphens follow the Chicago rule: the break comes before them, never after,
+%% so "github." at the end of a line cannot be read as the end of a sentence,
+%% nor "s-" as a word hyphenated by the typesetter.
 \RequirePackage{url}
 \urlstyle{same}
-\def\UrlBigBreaks{\do\:\do\/\do\.\do\-\do\_\do\?\do\&\do\=\do\#\do\%\do\~\do\+}
+\def\UrlBigBreaks{\do\:\do\/\do\_\do\?\do\&\do\=\do\#\do\%\do\~\do\+}
 \def\UrlBreaks{\do\a\do\b\do\c\do\d\do\e\do\f\do\g\do\h\do\i\do\j\do\k\do\l
   \do\m\do\n\do\o\do\p\do\q\do\r\do\s\do\t\do\u\do\v\do\w\do\x\do\y\do\z
   \do\A\do\B\do\C\do\D\do\E\do\F\do\G\do\H\do\I\do\J\do\K\do\L\do\M\do\N
   \do\O\do\P\do\Q\do\R\do\S\do\T\do\U\do\V\do\W\do\X\do\Y\do\Z
   \do\0\do\1\do\2\do\3\do\4\do\5\do\6\do\7\do\8\do\9\do\@\do\,\do\;\do\!}
 \mathchardef\UrlBigBreakPenalty=100
-\mathchardef\UrlBreakPenalty=7000
+\mathchardef\UrlBreakPenalty=9500
+\g@addto@macro\UrlSpecials{%
+  \do\.{\penalty\UrlBigBreakPenalty\mathchar"702E\relax}%
+  \do\-{\penalty\UrlBigBreakPenalty\mathchar"702D\relax}}
 \ifgly@hyperref
-  \PassOptionsToPackage{hyperfootnotes=false}{hyperref}
-  \RequirePackage{hyperref}
-  \hypersetup{colorlinks=true,allcolors=accent,
+  \@ifpackageloaded{hyperref}{}{%
+    \PassOptionsToPackage{hyperfootnotes=false}{hyperref}%
+    \RequirePackage{hyperref}}
+  \hypersetup{colorlinks=true,allcolors=accent,linktoc=page,
     bookmarksnumbered=true,pdfpagemode=UseNone}
+  % Addresses in the reference list are set in grey, so that a page of
+  % references is not a page of red.
+  \AtBeginEnvironment{thebibliography}{\hypersetup{urlcolor=quiet}}
+  \AtBeginDocument{\@ifpackageloaded{biblatex}{%
+    \AtBeginBibliography{\hypersetup{urlcolor=quiet}}}{}}
 \else
   \providecommand{\href}[2]{#2}
 \fi
@@ -308,41 +370,76 @@
 \newcommand{\gly@ifblank}[1]{\if\relax\detokenize{#1}\relax
   \expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi}
 \newcommand{\gly@ifempty}[1]{\expandafter\gly@ifblank\expandafter{#1}}
-\newcommand{\gly@label}[1]{{\footnotesize\gly@ls[90]{\MakeUppercase{#1}}}}
+\newcommand{\gly@label}[1]{{\footnotesize\gly@ls[70]{\MakeUppercase{#1}}}}
 
 %% ---------------------------------------------------------------- running head
 \newcommand{\headeright}{Preprint}
 \newcommand{\undertitle}{Preprint}
 \newcommand{\shorttitle}{\@title}
 \let\@title\@empty      % a document without \title is not an error
+\def\gly@head@nl{\@ifstar{\gly@head@nl@i}{\gly@head@nl@i}}
+\def\gly@head@nl@i{\@ifnextchar[{\gly@head@nl@opt}{\unskip\space\ignorespaces}}
+\def\gly@head@nl@opt[#1]{\unskip\space\ignorespaces}
 \newcommand{\gly@headsetup}{\footnotesize
-  \def\\{\unskip\space\ignorespaces}\let\thanks\@gobble}
+  \let\\\gly@head@nl \let\thanks\@gobble}
 \newcommand{\gly@runtitle}{\shorttitle}
 \newcommand{\gly@head}{\gly@headsetup\color{quiet}%
   \textit{\gly@runtitle}\hfil\gly@label{\headeright}}
+% Protect $...$ and \(...\) spans in braces before splitting on spaces so
+% inline mathematics inside a long title never breaks mid-formula.
+\def\gly@pm@scan#1$#2$#3\gly@stop{%
+  \gly@ifblank{#3}{\appto\gly@pm@res{#1}}%
+    {\appto\gly@pm@res{#1{$#2$}}\gly@pm@scan#3\gly@stop}}
+\def\gly@pm@pscan#1\(#2\)#3\gly@stop{%
+  \gly@ifblank{#3}{\appto\gly@pm@res{#1}}%
+    {\appto\gly@pm@res{#1{\(#2\)}}\gly@pm@pscan#3\gly@stop}}
+% Replace \\, \\*, \\[..] and \\*[..] with spaces before word splitting.
+\def\gly@nl@strip#1\\#2\gly@stop{%
+  \gly@ifblank{#2}{\appto\gly@pm@res{#1}}%
+    {\appto\gly@pm@res{#1 }\gly@nl@after#2\gly@stop}}
+\def\gly@nl@after{\@ifstar{\gly@nl@after@i}{\gly@nl@after@i}}
+\def\gly@nl@after@i{\@ifnextchar[{\gly@nl@after@opt}{\gly@nl@strip}}
+\def\gly@nl@after@opt[#1]{\gly@nl@strip}
 % A title too long for the running head is cut at a word and given an
 % ellipsis; \renewcommand{\shorttitle}{...} chooses the wording instead.
 \newdimen\gly@headmax
 \newcommand{\gly@fithead}{\begingroup
-  \gly@headmax=.7\textwidth
   \gly@headsetup
+  \gly@ifempty{\headeright}{\gly@headmax=\textwidth}{%
+    \setbox\z@\hbox{\gly@label{\headeright}}%
+    \gly@headmax=\dimexpr\textwidth-\wd\z@-2em\relax
+    \ifdim\gly@headmax<.3\textwidth \gly@headmax=.3\textwidth\fi}%
   \setbox\z@\hbox{\textit{\shorttitle}}%
   \ifdim\wd\z@>\gly@headmax
-    \protected@edef\gly@tmp{\shorttitle}%
-    \let\gly@acc\@empty
+    \begingroup
+      \def\\{\noexpand\\}\def\({\noexpand\(}\def\){\noexpand\)}%
+      \protected@xdef\gly@tmp{\shorttitle}%
+    \endgroup
+    \let\gly@pm@res\@empty
+    \expandafter\gly@nl@strip\gly@tmp\\\gly@stop
+    \let\gly@tmp\gly@pm@res \let\gly@pm@res\@empty
+    \expandafter\gly@pm@scan\gly@tmp$$\gly@stop
+    \let\gly@tmp\gly@pm@res \let\gly@pm@res\@empty
+    \expandafter\gly@pm@pscan\gly@tmp\(\)\gly@stop
+    \let\gly@tmp\gly@pm@res
+    \let\gly@acc\@empty \let\gly@firstword\@empty
     \expandafter\gly@fitword\gly@tmp\space\gly@stop
+    \ifx\gly@acc\@empty\let\gly@acc\gly@firstword\fi
     \expandafter\gdef\expandafter\gly@runtitle\expandafter{\gly@acc\,\dots}%
     \PackageWarningNoLine{galley}{The title is too long for the running
       head and was truncated.\MessageBreak
       Set a short one with \string\renewcommand{\string\shorttitle}{...}}%
   \fi\endgroup}
 \def\gly@fitword#1 #2\gly@stop{%
-  \setbox\z@\hbox{\textit{\gly@acc\space#1\,\dots}}%
-  \ifdim\wd\z@>\gly@headmax\else
-    \ifx\gly@acc\@empty\def\gly@acc{#1}%
-    \else\expandafter\def\expandafter\gly@acc\expandafter{\gly@acc\space#1}\fi
-    \gly@ifblank{#2}{}{\gly@fitword#2\gly@stop}%
-  \fi}
+  \gly@ifblank{#1}{%
+    \gly@ifblank{#2}{}{\gly@fitword#2\gly@stop}}{%
+    \ifx\gly@firstword\@empty\def\gly@firstword{#1}\fi
+    \setbox\z@\hbox{\textit{\ifx\gly@acc\@empty #1\else\gly@acc\space#1\fi\,\dots}}%
+    \ifdim\wd\z@>\gly@headmax\else
+      \ifx\gly@acc\@empty\def\gly@acc{#1}%
+      \else\expandafter\def\expandafter\gly@acc\expandafter{\gly@acc\space#1}\fi
+      \gly@ifblank{#2}{}{\gly@fitword#2\gly@stop}%
+    \fi}}
 \newcommand{\gly@foot}{\hfil{\footnotesize\color{quiet}\thepage}\hfil}
 \def\ps@galley{\def\@oddhead{\gly@head}\let\@evenhead\@oddhead
   \def\@oddfoot{\gly@foot}\let\@evenfoot\@oddfoot}
@@ -367,18 +464,35 @@
     \kern.08em\textsuperscript{#1}}}\def\gly@sep{, }}%
   \ifx\gly@pdfauthors\@empty\gdef\gly@pdfauthors{#2}%
   \else\g@addto@macro\gly@pdfauthors{, #2}\fi}
-\newcommand{\affil}[2][]{\global\gly@listmodetrue
-  \g@addto@macro\gly@affils{\gly@ifblank{#1}{}{%
-    \makebox[.9em][l]{\textsuperscript{#1}}}#2\par}}
+\if@twocolumn
+  \newcommand{\affil}[2][]{\global\gly@listmodetrue
+    \g@addto@macro\gly@affils{\gly@ifblank{#1}{#2\par}{%
+      \hangindent 1.5em\hangafter\@ne
+      \makebox[1.5em][l]{\textsuperscript{#1}}#2\par}}}
+\else
+  \newcommand{\affil}[2][]{\global\gly@listmodetrue
+    \g@addto@macro\gly@affils{\leavevmode\gly@ifblank{#1}{}{%
+      \llap{\textsuperscript{#1}\hskip 0.45em}}#2\par}}
+\fi
 \newcommand{\email}[1]{\href{mailto:#1}{#1}}
-% ORCID iD mark, drawn so that no image file is needed.
+% ORCID iD mark, drawn so that no image file is needed. Scales with \gly@u,
+% works across pdfLaTeX/LuaLaTeX/XeLaTeX, and spaces cleanly whether placed
+% before or immediately after an author's name.
 \definecolor{gly@orcid}{HTML}{A6CE39}
-\DeclareRobustCommand{\orcid}[1]{\href{https://orcid.org/#1}{%
-  \setlength{\unitlength}{1pt}\raisebox{-.6pt}{\begin{picture}(9,9)
-    \put(4.5,4.5){\color{gly@orcid}\circle*{9}}
-    \put(4.5,2.5){\makebox(0,0)[b]{\fontsize{5.5}{5.5}\usefont{T1}{\sfdefault}{b}{n}%
-      \color{white}iD}}
-  \end{picture}}}\kern.25em}
+\newif\ifgly@orcidpost
+\DeclareRobustCommand{\orcid}[1]{%
+  \gly@orcidpostfalse
+  \ifhmode\ifnum\lastnodetype=\z@\gly@orcidposttrue\kern.2em\fi\fi
+  \begingroup
+  \setlength{\unitlength}{\gly@u}%
+  \href{https://orcid.org/#1}{%
+    \raisebox{-.6\gly@u}{\begin{picture}(9,9)
+      \put(4.5,4.5){\color{gly@orcid}\circle*{9}}
+      \put(4.5,2.5){\makebox(0,0)[b]{{\fontsize{5.5\gly@u}{5.5\gly@u}\selectfont
+        \sffamily\bfseries\color{white}iD}}}
+    \end{picture}}}%
+  \endgroup
+  \ifgly@orcidpost\else\kern.25em\fi}
 
 % Does \@author contain \\, \and, \And or \AND? Then it is a set of blocks.
 \newif\ifgly@blocks
@@ -436,18 +550,25 @@
 \renewcommand{\maketitle}{\par
   \begingroup
     \renewcommand{\thefootnote}{\@fnsymbol\c@footnote}%
-    \long\def\@makefntext##1{\leftskip 1.4em\parindent 1em\noindent
-      \llap{\hb@xt@1.4em{\@thefnmark\hss}}##1}%
+    \if@twocolumn
+      \long\def\@makefntext##1{\leftskip 1.4em\parindent 1em\noindent
+        \llap{\hb@xt@1.4em{\@thefnmark\hss}}##1}%
+    \else
+      \long\def\@makefntext##1{\leftskip\z@\parindent 1em\noindent
+        \llap{\@thefnmark\hskip 0.45em}##1}%
+    \fi
     \thispagestyle{galleyfirst}%
     \gly@maketitle
     \@thanks
   \endgroup
+  \addvspace{16\gly@u}%
   \setcounter{footnote}{0}%
   \gly@fithead
   \gly@pdfmeta
   \global\let\@thanks\@empty
   \global\let\maketitle\relax
-  \gly@titledonetrue}
+  \gly@titledonetrue
+  \@afterindentfalse\@afterheading}
 \newif\ifgly@titledone
 \newcommand{\gly@maketitle}{%
   \begingroup
@@ -462,8 +583,7 @@
     {\fontsize{15\gly@u}{19\gly@u}\selectfont\color{quiet}\gly@subtitle\par}\fi
   \vskip 16\gly@u
   \gly@authorblock
-  \endgroup
-  \vskip 16\gly@u}
+  \endgroup}
 \newcommand{\gly@pdfmeta}{\@ifundefined{pdfstringdefDisableCommands}{}{%
   \pdfstringdefDisableCommands{\def\\{ }\def\thanks##1{}\def\orcid##1{}%
     \def\email##1{}\def\And{, }\def\AND{, }\def\and{, }%
@@ -516,7 +636,8 @@
   \vskip 12\gly@u{\color{hairline}\hrule \@height .5\p@}\vskip 18\gly@u
   \@afterindentfalse\@afterheading}
 % Looking past \end{abstract} for a trailing \keywords needs the kernel's
-% \end to finish exactly as it has since 2020; otherwise close at once.
+% \end to finish with \if@ignore\@ignorefalse\ignorespaces\fi; matching that
+% exact sequence lets other env/abstract/after hooks run untouched.
 \newif\ifgly@peek
 \ifdefined\AddToHook
   \begingroup
@@ -531,7 +652,8 @@
 \fi
 \ifgly@peek
   \AddToHook{env/abstract/after}{\gly@afterabstract}
-  \def\gly@afterabstract#1\fi{#1\fi\gly@look}
+  \def\gly@afterabstract#1\if@ignore\@ignorefalse\ignorespaces\fi{%
+    #1\if@ignore\@ignorefalse\ignorespaces\fi\gly@look}
 \fi
 \newcommand{\gly@look}{\futurelet\gly@next\gly@look@i}
 \newcommand{\gly@look@i}{%
@@ -542,6 +664,24 @@
 \newcommand{\gly@look@par}[1]{\gly@look}
 \def\gly@look@sp{\afterassignment\gly@look\let\gly@next= }
 \newcommand{\gly@look@kw}[2]{\gdef\gly@keywords{#2}\gly@closeabstract}
+
+%% ---------------------------------------------------------------- declarations
+%% End-matter statements (contributions, competing interests, funding, code
+%% and data availability), each a run-in label followed by its text:
+%%   \begin{declarations}
+%%     \item[Funding] This work received no dedicated funding.
+%%   \end{declarations}
+%% The statements are set a size down, with the label in bold and the text
+%% upright. A line of space sets the block off from what precedes it, and
+%% half a line separates the statements.
+\newenvironment{declarations}{%
+  \small
+  \list{}{\leftmargin\z@ \rightmargin\z@ \itemindent\z@
+    \labelwidth\z@ \labelsep\z@ \listparindent\parindent \parsep\z@
+    \topsep 11\gly@u \@plus 2\gly@u \@minus 2\gly@u \partopsep\z@
+    \itemsep 5.5\gly@u \@plus 1\gly@u \@minus 1\gly@u
+    \def\makelabel##1{\gly@ifblank{##1}{}{\bfseries ##1:\space}}}}
+  {\endlist}
 
 %% ---------------------------------------------------------------- supplement
 %% \supplement restarts figure, table and equation numbering as S1, S2, ...

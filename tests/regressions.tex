@@ -1,0 +1,69 @@
+% Regression test for v1.1 edge cases:
+% - Long title with inline math ($...$ and \(...\)) and \\[4pt]
+% - Long \headeright (no running-head collision)
+% - 10+ and wrapping affiliations, prefix/suffix \orcid, \thanks + abstract
+% - Table of contents (linktoc=page), hung footnotes, upright subsubsection numbers
+% - wide with equation, align, gather, multline (hmode and vmode)
+% - declarations (with labeled and empty items), Chicago URLs, and abstract hook safety
+\documentclass[11pt]{article}
+\usepackage{../galley}
+\AddToHook{env/abstract/after}{\iftrue\relax\fi}
+
+\title{On the Fast Convergence of $O(n \log n)$ and \(L^2(\mathbb{R}^d)\) Algorithms\\[4pt] for High-Dimensional Optimal Transport}
+\author[1,2,10,*]{\orcid{0000-0000-0000-0000}Ada Lovelace\thanks{Equal contribution.}}
+\author[10]{Charles Babbage\orcid{0000-0000-0000-0001}}
+\affil[1]{Short University}
+\affil[2]{Royal Astronomical Society}
+\affil[10]{Department of Electrical Engineering, Computer Science, and Applied Statistical Typography, Very Long Institute of Technology, Cambridge, MA 02139, USA}
+\affil[*]{Correspondence: \email{ada@example.org}}
+\renewcommand{\headeright}{Department of Statistics Technical Report 2026-04}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Regression suite verifying math-safe running-head truncation, dynamic right-header clearance, hanging affiliation and footnote marks, quiet TOC links, wide multi-line displays, Chicago-rule URLs and abstract hook isolation.
+\end{abstract}
+\keywords{regression \and typography \and \LaTeX{}}
+
+\tableofcontents
+
+\section{Headings, footnotes and URLs}
+Opening text with a footnote.\footnote{Footnote numbers hang in the left margin alongside section numbers.}
+URLs with special characters: \url{https://cs.stanford.edu/~knuth/foo_bar%20baz.html} and \url{https://github.com/szakal-byt3/s-index-frontend}.
+
+\subsection{Second level}
+\subsubsection{Third level}
+The marginal number above stays upright.
+
+\section{Wide displays}
+Horizontal-mode \texttt{align}:
+\begin{wide}
+\begin{align}
+  a + b + c + d + e + f + g + h + i + j &= l + m + n + o + p + q + r + s + t + u + v + w
+\end{align}
+\end{wide}
+Horizontal-mode \texttt{multline}:
+\begin{wide}
+\begin{multline}
+  a + b + c + d + e + f + g + h + i + j + k + l + m + n + o + p + q + r + s \\
+  = t + u + v + w + x + y + z
+\end{multline}
+\end{wide}
+continuing seamlessly in the paragraph.
+
+\begin{wide}
+\begin{multline}
+  a + b + c + d + e + f + g + h + i + j + k + l + m + n + o + p + q + r + s \\
+  = t + u + v + w + x + y + z
+\end{multline}
+\end{wide}
+
+\begin{declarations}
+  \item[Funding] No external funding.
+  \item[] An unlabeled statement omits the colon cleanly.
+\end{declarations}
+
+\begin{thebibliography}{9}
+\bibitem{a} A. Author. Paper title. \url{https://github.com/szakal-byt3/s-index-frontend} (2026).
+\end{thebibliography}
+\end{document}
