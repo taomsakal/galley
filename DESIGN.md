@@ -172,7 +172,7 @@ quiet-corner inconsistencies, all fixed in v1.1:
   from `90` to `70`; and `\gly@afterabstract` matches `\end`'s exact trailing
   conditional so other hooks on `env/abstract/after` pass through untouched.
 
-## Long-form test (thesis chapter)
+## v1.2: long-form test (thesis chapter)
 
 Galley was run on a 3,300-line thesis chapter (53 figures, biblatex with
 biber, tikz-cd, mdframed boxes, chapter-prefixed numbers such as 2.2.4.10).
