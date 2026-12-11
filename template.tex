@@ -112,7 +112,7 @@ For two to four authors, \texttt{arxiv.sty}-style blocks also work unchanged: pu
 
 \paragraph{Title page.} \verb|\subtitle| adds a subtitle below the title, and PDF metadata (title, subtitle, authors, and keywords) is populated automatically. You can place \verb|\keywords{a \and b}| in the preamble, inside the abstract, or immediately after it; in every case, keywords appear inside the abstract block. Override \verb|\undertitle| or \verb|\headeright| with \verb|\renewcommand| to change or hide the ``Preprint'' labels. Titles too long for the running head are truncated at a word boundary, with a log reminder to set \verb|\shorttitle|.
 
-\paragraph{End matter.} The \texttt{declarations} environment sets compact run-in statements using \verb|\item[Label]| (for funding, contributions, or code availability). \verb|\supplement| starts a new page and numbers subsequent sections, figures, tables, and equations starting at~S1.
+\paragraph{End matter.} The \texttt{declarations} environment sets compact run-in statements using \verb|\item[Label]| (for funding, contributions, or code availability). \verb|\supplement| starts a new page and numbers subsequent sections, figures, tables, and equations starting at~S1. For a chapter of a thesis or book set as a preprint, \verb|\chapternumber{2}| keeps that work's numbers: sections, figures, tables, and equations are numbered 2.1, 2.2, and so on.
 
 \section{Mathematics}
 \label{sec:math}

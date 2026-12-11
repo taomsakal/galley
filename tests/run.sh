@@ -80,8 +80,14 @@ run xe-times     xelatex  "11pt"            "times"       ""
 run_file edge           pdflatex edge.tex        2
 run_file stress         pdflatex stress.tex      2
 run_file palette        pdflatex palette.tex     2
-run_file regressions    pdflatex regressions.tex 2
-run_file regressions-lu lualatex regressions.tex 2
-run_file regressions-xe xelatex  regressions.tex 2
+run_file regressions    pdflatex regressions.tex 3
+run_file regressions-lu lualatex regressions.tex 3
+run_file regressions-xe xelatex  regressions.tex 3
+run_file longform       pdflatex longform.tex    2
+run_file longform-lu    lualatex longform.tex    2
+run_file longform-xe    xelatex  longform.tex    2
+run_file reload         pdflatex reload.tex      2
+run_file reload-lu      lualatex reload.tex      2
+run_file reload-xe      xelatex  reload.tex      2
 
 exit "$fail"

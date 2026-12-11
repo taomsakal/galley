@@ -172,6 +172,55 @@ quiet-corner inconsistencies, all fixed in v1.1:
   from `90` to `70`; and `\gly@afterabstract` matches `\end`'s exact trailing
   conditional so other hooks on `env/abstract/after` pass through untouched.
 
+## Long-form test (thesis chapter)
+
+Galley was run on a 3,300-line thesis chapter (53 figures, biblatex with
+biber, tikz-cd, mdframed boxes, chapter-prefixed numbers such as 2.2.4.10).
+It set 135 pages with three slightly overfull displays. Three faults were
+found and fixed (`tests/longform.tex`):
+
+- **`\let\proof\relax` before `\usepackage{amsthm}`.** This common preamble
+  idiom left `proof` undefined, because galley had already loaded amsthm and
+  the second load did nothing. amsthm's `proof` is now restored at
+  `\begin{document}` if it was cleared.
+- **Abstract starting after a blank line.** The first paragraph was
+  indented. It now starts flush left, as after a heading.
+- **Headings inside boxes.** A numbered heading inside a shaded box, a
+  minipage or a quote hung its number across the box edge. Numbers now hang
+  only when the heading is on the full text width, and are set in line
+  otherwise.
+
+The test then turned to the preamble. Converting the chapter should take a
+change of class and little else, so the thesis preamble was compiled as it
+stands, with only the class line changed. That pass led to four more changes
+(`tests/reload.tex` covers the first and fourth):
+
+- **Packages loaded again with options.** The preamble ends with
+  `\usepackage[colorlinks,linkcolor=NavyBlue]{hyperref}`, which stopped with
+  "Option clash" because galley had loaded hyperref. LaTeX lets a package
+  register a handler for options given on a later load; galley registers one
+  for hyperref, geometry, microtype and natbib that passes the options to
+  their setup commands. Loading hyperref at the end of the preamble instead
+  was rejected: cleveref, biblatex and others test for hyperref while the
+  preamble is read. For the other packages galley loads, a later load with
+  options already in use is accepted (and url's `hyphens`, whose purpose
+  galley's URL breaking already meets), and anything else gets an error
+  that names the fix instead of the bare clash.
+- **A hand-set page.** The preamble's own margin block
+  (`\setlength\textwidth{6.25in}`) replaced the measure without any message.
+  It is still obeyed, since the author wrote it, but galley now warns.
+- **Chapter numbers.** The preprint keeps the dissertation's numbers (2.1,
+  figure 2.23). `\chapternumber{2}` does this in one line. galley does not
+  define a chapter counter, because packages read one as a sign of a
+  book-like class.
+- **Table cells.** The notation table's meaning column justified short lines
+  with wide gaps. Paragraph cells are now ragged right, for the reason the
+  reference list already was: a narrow column cannot be justified evenly.
+  Rows in a table are read as separate entries, not as running prose, so the
+  even right edge buys nothing.
+
+Untouched: citations and links keep the accent colour.
+
 ## Known limits
 
 - Tested with TeX Live 2023 and 2025. The one kernel-dependent feature

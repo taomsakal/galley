@@ -1,0 +1,57 @@
+% Regression test: packages galley loads, loaded again after it with options,
+% as a preamble written for another class does.
+% - hyperref, geometry, microtype and natbib options pass to their setup
+%   commands instead of stopping with "Option clash"
+% - reloading with no options, or with options already in use, is accepted
+% - url's hyphens is accepted: galley's URLs already break at hyphens
+% - paragraph cells in tables are ragged right; >{..} still overrides
+\documentclass[11pt]{article}
+\usepackage{../galley}
+\usepackage{amsmath,amssymb,graphicx}
+\ifPDFTeX\usepackage[T1]{fontenc}\fi   % a legacy line; pdfLaTeX only
+\usepackage{booktabs}
+\usepackage[hyphens]{url}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[hidelinks,colorlinks=true,linkcolor=NavyBlue,citecolor=NavyBlue,
+  pdftitle={Reload, with a comma}]{hyperref}
+\usepackage[round,sort]{natbib}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\usepackage[bottom=1.5in]{geometry}
+\usepackage{tabularx}
+\usepackage{cleveref}
+
+\title{Reloading packages after galley}
+\author{A. Author}
+\begin{document}
+\maketitle
+\makeatletter
+\typeout{RELOAD natbib-numbers=\ifNAT@numbers yes\else no\fi\space
+  open=\NAT@open\space sort=\NAT@sort}
+\typeout{RELOAD hyperref-linkcolor=\@linkcolor}
+\typeout{RELOAD hyperref-opts=\csname opt@hyperref.sty\endcsname}
+\@ifpackagewith{hyperref}{hyperfootnotes=false}{\typeout{RELOAD union=yes}}{\typeout{RELOAD union=no}}
+\typeout{RELOAD geometry-bottom=\Gm@bmargin}
+\makeatother
+
+\section{Links}\label{sec:links}
+See \cref{sec:links} and \citet{knuth}.
+
+\begin{table}[h]
+\caption{Paragraph cells are ragged right.}
+\begin{tabularx}{\linewidth}{@{}lX>{\centering\arraybackslash}p{6em}@{}}
+\toprule
+Symbol & Meaning & Centred \\
+\midrule
+$\phi$ & The multilinear representation of a function $\tilde\phi$ but without
+  the tilde denoting normalization, which in a narrow cell would otherwise be
+  justified with wide gaps between the words. & short text in a centred cell \\
+$\sigma$ & Maps each slot (input of the multilinear function) to the
+  population that fills it. & centred \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{thebibliography}{1}
+\bibitem[Knuth(1984)]{knuth} D. E. Knuth. \emph{The \TeX book}. 1984.
+\end{thebibliography}
+\end{document}

@@ -78,6 +78,15 @@
 \newcommand*{\gly@leading}{1.066}       % 11pt type on a 14.5pt baseline
 \ifPDFTeX\RequirePackage[T1]{fontenc}\fi
 \RequirePackage{amsmath,amsthm}
+% Many preambles undo a class's proof environment before loading amsthm:
+%   \let\proof\relax \let\endproof\relax \usepackage{amsthm}
+% With galley amsthm is already loaded, so the second load does nothing and
+% proof would be left undefined. Put amsthm's back if it was cleared.
+\let\gly@proof\proof \let\gly@endproof\endproof
+\AtBeginDocument{\ifx\proof\relax\ifx\endproof\relax
+  \let\proof\gly@proof \let\endproof\gly@endproof
+  \PackageInfo{galley}{proof was cleared with \string\let; restored amsthm's}%
+  \fi\fi}
 \def\gly@tmp{none}
 \ifx\gly@face\gly@tmp
   \ifPDFTeX\RequirePackage{anyfontsize}\fi
@@ -184,6 +193,19 @@
           \geometry{textwidth=\gly@measure}%
         \fi\fi
       \fi
+      % A preamble written for another class often sets the page by hand
+      % (\setlength\textwidth{6.25in}). That replaces the measure without a
+      % word; say so. Changes made through \geometry are taken as meant.
+      \ifx\Gm@textwidth\gly@init@tw
+        \ifdim\dimexpr\textwidth-\gly@measure\relax=\z@\else
+          \ifdim\dimexpr\textwidth-\Gm@textwidth\relax=\z@\else
+            \PackageWarningNoLine{galley}{\string\textwidth\space was set to
+              \the\textwidth\space after galley,\MessageBreak
+              replacing its measure of \the\gly@measure.\MessageBreak
+              If this comes from an older preamble, remove it}%
+          \fi
+        \fi
+      \fi
     \fi}
 \fi
 % Width that starred floats and the wide environment may grow to.
@@ -211,8 +233,14 @@
 \if@twocolumn
   \renewcommand{\@seccntformat}[1]{{\upshape\color{accent}\csname the#1\endcsname}\hskip 0.7em}
 \else
+  % Inside anything narrower than the text (a shaded box, a minipage, a
+  % list), the margin is not free, so the number is set in line instead.
   \renewcommand{\@seccntformat}[1]{%
-    \llap{{\upshape\color{accent}\csname the#1\endcsname}\hskip 0.8em}}
+    \ifdim\linewidth<\gly@text
+      {\upshape\color{accent}\csname the#1\endcsname}\hskip 0.7em
+    \else
+      \llap{{\upshape\color{accent}\csname the#1\endcsname}\hskip 0.8em}%
+    \fi}
 \fi
 \renewcommand{\section}{\@startsection{section}{1}{\z@}%
   {-24\gly@u \@plus -4\gly@u \@minus -2\gly@u}{7\gly@u \@plus 1\gly@u}%
@@ -252,6 +280,12 @@
 %% ---------------------------------------------------------------- floats
 \RequirePackage{graphicx}
 \RequirePackage{booktabs,array}
+% Paragraph cells (p, m, b and tabularx's X) are set ragged right: a cell is
+% too narrow to justify without uneven word spaces, the same reason the
+% reference list is ragged. A >{...} declaration in the column still wins.
+\newcommand{\gly@cellrag}{\rightskip\z@\@plus 2em\relax}
+\apptocmd{\@startpbox}{\gly@cellrag}{}{\PackageWarningNoLine{galley}{Could
+  not set table cells ragged right}}
 \RequirePackage{caption}
 \captionsetup{font=small,labelfont=bf,labelsep=period,
   justification=justified,singlelinecheck=false,skip=8\gly@u}
@@ -633,7 +667,7 @@
   \addvspace{16\gly@u}%
   {\color{hairline}\hrule \@height .5\p@}\vskip 11\gly@u
   \noindent{\color{accent}\gly@label{\abstractname}}\par\nobreak\vskip 3\gly@u
-  \noindent\ignorespaces}%
+  \@afterindentfalse\@afterheading\ignorespaces}%
   {\par\global\gly@inabstractfalse\ifgly@peek\else\gly@closeabstract\fi}
 \newcommand{\gly@closeabstract}{\gly@printkeywords
   \vskip 12\gly@u{\color{hairline}\hrule \@height .5\p@}\vskip 18\gly@u
@@ -686,6 +720,22 @@
     \def\makelabel##1{\gly@ifblank{##1}{}{\bfseries ##1:\space}}}}
   {\endlist}
 
+%% ---------------------------------------------------------------- chapter number
+%% A chapter of a longer work set as a preprint can keep that work's numbers:
+%% \chapternumber{2} numbers sections, figures, tables and equations 2.1,
+%% 2.2, ... (article has no chapter counter, and galley does not add one,
+%% because packages take a chapter counter to mean a book-like class).
+\newcommand{\chapternumber}[1]{%
+  \gly@ifblank{#1}{\let\gly@chapnum\@empty}{\def\gly@chapnum{#1.}}}
+\let\gly@chapnum\@empty
+\@ifundefined{c@chapter}{%
+  \renewcommand{\thesection}{\gly@chapnum\@arabic\c@section}%
+  \renewcommand{\thefigure}{\gly@chapnum\@arabic\c@figure}%
+  \renewcommand{\thetable}{\gly@chapnum\@arabic\c@table}%
+  \renewcommand{\theequation}{\gly@chapnum\@arabic\c@equation}}{%
+  \renewcommand{\chapternumber}[1]{\PackageWarning{galley}{\string\chapternumber
+    \space is for article; this class has chapters of its own}}}
+
 %% ---------------------------------------------------------------- supplement
 %% \supplement restarts figure, table and equation numbering as S1, S2, ...
 \newcommand{\supplement}{\clearpage
@@ -701,4 +751,85 @@
     \setcounter{section}{0}\renewcommand{\thesection}{S\arabic{section}}%
     \@ifundefined{theHsection}{}{\renewcommand{\theHsection}{S\arabic{section}}}%
   \fi}
+
+%% ---------------------------------------------------------------- reloading
+%% A preamble written for another class often loads, after galley, a package
+%% galley has already loaded, with options of its own:
+%%   \usepackage[colorlinks,linkcolor=blue]{hyperref}
+%% LaTeX would stop with "Option clash". Instead, options for hyperref,
+%% geometry, microtype and natbib are passed to \hypersetup, \geometry,
+%% \microtypesetup and natbib's own switches, on top of galley's settings.
+%% For the other packages galley loads, options it already used are accepted
+%% and anything else stops with an error that says how to fix it.
+\newcommand{\gly@onreload}[2]{% #1 package, #2 code taking the options
+  \@ifpackageloaded{#1}{\@ifundefined{opt@handler@#1.sty}{%
+    \expandafter\let\csname gly@opt@#1\expandafter\endcsname
+      \csname opt@#1.sty\endcsname
+    \@namedef{gly@do@#1}##1{#2}%
+    \@namedef{opt@handler@#1.sty}{\gly@reload{#1}}}{}}{}}
+\newcommand{\gly@reload}[1]{%
+  \expandafter\let\expandafter\gly@new\csname @raw@opt@#1.sty\endcsname
+  \expandafter\let\expandafter\gly@old\csname gly@opt@#1\endcsname
+  % keep \@ifpackagewith working: the options are the union of both loads
+  \expandafter\protected@xdef\csname opt@#1.sty\endcsname{%
+    \ifx\gly@old\@empty\else\gly@old,\fi\csname opt@#1.sty\endcsname}%
+  \expandafter\global\expandafter\let\csname gly@opt@#1\expandafter\endcsname
+    \csname opt@#1.sty\endcsname
+  \gly@ifempty{\gly@new}{}%
+    {\csname gly@do@#1\expandafter\endcsname\expandafter{\gly@new}}}
+% options a package was already loaded with, or else an error
+\newcommand{\gly@reload@check}[2]{% #1 package, #2 options
+  \let\gly@bad\@empty
+  \edef\gly@okl{\gly@old\ifcsname gly@ok@#1\endcsname,\csname gly@ok@#1\endcsname\fi}%
+  \@for\gly@o:=#2\do{\edef\gly@o{\expandafter\gly@trim\expandafter{\gly@o}}%
+    \ifx\gly@o\@empty\else
+      \edef\gly@tmp{\noexpand\in@{,\gly@o,}{,\gly@okl,}}\gly@tmp
+      \ifin@\else\edef\gly@bad{\ifx\gly@bad\@empty\else\gly@bad,\fi\gly@o}\fi
+    \fi}%
+  \ifx\gly@bad\@empty\else
+    \PackageError{galley}{galley has already loaded #1, so the option(s)\MessageBreak
+      [\gly@bad] cannot take effect now}{Load it as \string\usepackage[\gly@bad]{#1}
+      before \string\usepackage{galley}.
+      \ifx\gly@face\gly@none\else For a typeface of your own, use galley's
+      nofonts option.\fi}%
+  \fi}
+\def\gly@none{none}
+% options whose purpose galley already meets: url's hyphens lets long URLs
+% break at hyphens, which galley's URL setup does (before the hyphen)
+\def\gly@ok@url{hyphens}
+\gly@onreload{hyperref}{\hypersetup{#1}}
+\gly@onreload{microtype}{\microtypesetup{#1}}
+\gly@onreload{geometry}{\geometry{#1}\PackageInfo{galley}{geometry options
+  given after galley replace its page layout}}
+% natbib: the citation style through \setcitestyle, the rest by hand,
+% following what each option does in natbib.sty
+\newcommand{\gly@natopt}[1]{\def\gly@tmp{#1}%
+  \ifx\gly@tmp\@empty\else
+  \@ifundefined{gly@nat@#1}{\PackageError{galley}{natbib option `#1'
+    cannot be set after galley}{Load natbib with it before
+    \string\usepackage{galley}.}}{\@nameuse{gly@nat@#1}}\fi}
+\@namedef{gly@nat@numbers}{\setcitestyle{numbers,square,comma}}
+\@namedef{gly@nat@super}{\setcitestyle{super}%
+  \renewcommand\NAT@open{}\renewcommand\NAT@close{}}
+\@namedef{gly@nat@authoryear}{\setcitestyle{authoryear,round,semicolon}}
+\@for\gly@o:=round,square,angle,curly,comma,semicolon,colon\do{%
+  \expandafter\edef\csname gly@nat@\gly@o\endcsname{\noexpand\setcitestyle{\gly@o}}}
+\@namedef{gly@nat@sort}{\def\NAT@sort{\@ne}}
+\@namedef{gly@nat@compress}{\def\NAT@cmprs{\@ne}}
+\@namedef{gly@nat@sort&compress}{\def\NAT@sort{\@ne}\def\NAT@cmprs{\@ne}}
+\@namedef{gly@nat@longnamesfirst}{\NAT@longnamestrue}
+\@namedef{gly@nat@nonamebreak}{\def\NAT@nmfmt##1{\mbox{\NAT@up##1}}}
+\@namedef{gly@nat@openbib}{\NAT@openbibtrue}
+\@namedef{gly@nat@sectionbib}{\def\NAT@sectionbib{on}}
+\@namedef{gly@nat@mcite}{\let\NAT@merge\@ne}
+\@namedef{gly@nat@merge}{\@ifnum{\NAT@merge<\tw@}{\let\NAT@merge\tw@}{}}
+\@namedef{gly@nat@elide}{\@ifnum{\NAT@merge<\thr@@}{\let\NAT@merge\thr@@}{}}
+\gly@onreload{natbib}{\@for\gly@o:=#1\do{%
+  \edef\gly@o{\expandafter\gly@trim\expandafter{\gly@o}}%
+  \expandafter\gly@natopt\expandafter{\gly@o}}}
+\@for\gly@p:=amsmath,amsthm,graphicx,booktabs,array,url,%
+    XCharter,newtxmath,newtxtext,newpxtext,newpxmath,sourcesanspro,%
+    sourcecodepro,beramono,anyfontsize\do{%
+  \edef\gly@tmp{\noexpand\gly@onreload{\gly@p}%
+    {\noexpand\gly@reload@check{\gly@p}{##1}}}\gly@tmp}
 \endinput

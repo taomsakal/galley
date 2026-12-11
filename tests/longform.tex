@@ -1,0 +1,71 @@
+% Regression test for edge cases met when setting a long thesis chapter:
+% - the \let\proof\relax idiom before \usepackage{amsthm} (proof must survive)
+% - an abstract whose text starts after a blank line (first paragraph flush)
+% - \chapternumber{2}: numbers 2.1, 2.1.1.1, (2.1), hung in the margin
+% - numbered headings inside a shaded box, a minipage and a quote, where the
+%   number must be set in line instead of hanging outside the box
+% - biblatex in place of natbib (nonatbib)
+\documentclass[11pt]{article}
+\usepackage[nonatbib]{../galley}
+\usepackage{mdframed}
+\let\proof\relax
+\let\endproof\relax
+\usepackage{amsthm}
+\newtheorem{theorem}{Theorem}
+\chapternumber{2}
+\newmdenv[backgroundcolor=gray!10,linewidth=0pt,leftmargin=10pt,
+  rightmargin=10pt,innerleftmargin=20pt,innerrightmargin=20pt]{shadedbox}
+
+\title{Edge cases from a long-form chapter}
+\author{A. Author}
+\affil{Some University}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+
+  The first paragraph of this abstract follows a blank line and must still
+  start flush left, like the first paragraph after a heading.
+
+  The second paragraph is indented as usual.
+
+\end{abstract}
+
+\section{Chapter-prefixed numbers}
+\subsection{A subsection}
+\subsubsection{A subsubsection numbered 2.1.1.1}
+Text after a four-level number hung in the margin.
+
+\begin{theorem}
+A theorem.
+\end{theorem}
+\begin{proof}
+The proof environment survives \verb|\let\proof\relax|.
+\end{proof}
+
+\begin{shadedbox}
+\subsubsection{Heading in a shaded box}
+The number sits inside the box, in line with the heading.
+\end{shadedbox}
+
+\noindent\begin{minipage}{0.8\textwidth}
+\subsubsection{Heading in a minipage}
+The number is set in line here too.
+\end{minipage}
+
+\begin{quote}
+\subsubsection{Heading in a quote}
+And here.
+\end{quote}
+
+\subsubsection{Back on the text axis}
+The number hangs in the margin again.
+\begin{equation}
+  E = mc^2 \label{eq:emc}
+\end{equation}
+\begin{table}[h]\centering
+\caption{A table numbered 2.1.}\label{tab:one}
+\begin{tabular}{ll}\toprule a & b\\\bottomrule\end{tabular}
+\end{table}
+Equation~\eqref{eq:emc} and table~\ref{tab:one}.
+\end{document}
